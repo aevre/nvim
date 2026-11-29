@@ -1,11 +1,24 @@
 ---@type vim.lsp.Config
 return {
-	cmd = { "css-variables-language-server", "--stdio" },
+	cmd = function(dispatchers, config)
+		local cmd = "css-variables-language-server"
+		local root_dir = config and config.root_dir
+
+		if root_dir then
+			local local_cmd = vim.fs.joinpath(root_dir, "node_modules/.bin", cmd)
+			if vim.fn.executable(local_cmd) == 1 then
+				cmd = local_cmd
+			end
+		end
+
+		---@diagnostic disable-next-line: redundant-parameter
+		return vim.lsp.rpc.start({ cmd, "--stdio" }, dispatchers)
+	end,
 	filetypes = { "css", "scss", "less" },
 
 	-- Taken from lsp/ts_ls.lua to handle simple projects and monorepos.
 	root_dir = function(bufnr, on_dir)
-		local file_markers = {
+		local package_manager_markers = {
 			"package-lock.json",
 			"yarn.lock",
 			"pnpm-lock.yaml",
@@ -13,14 +26,10 @@ return {
 			"bun.lock",
 		}
 
-		local markers
-		if vim.fn.has("nvim-0.11.3") == 1 then
-			-- 0.11+：marker groups
-			markers = { file_markers, { ".git" } }
-		else
-			-- 老版本：平铺列表
-			markers = vim.list_extend(vim.deepcopy(file_markers), { ".git" })
-		end
+		local markers = {
+			package_manager_markers,
+			{ ".git" },
+		}
 
 		local project_root = vim.fs.root(bufnr, markers) or vim.fn.getcwd()
 		on_dir(project_root)

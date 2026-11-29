@@ -63,21 +63,47 @@ end
 ---@class ClangdInitializeResult: lsp.InitializeResult
 ---@field offsetEncoding? string
 
+local compilation_database_markers = {
+	"compile_commands.json",
+	"compile_flags.txt",
+}
+
+local clang_config_markers = {
+	".clangd",
+	".clang-tidy",
+	".clang-format",
+}
+
+local build_system_markers = {
+	"configure.ac", -- AutoTools
+}
+
+local git_markers = { ".git" }
+
 ---@type vim.lsp.Config
 return {
 	cmd = { "clangd" },
-	filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+	filetypes = {
+		"c",
+		"c.doxygen",
+		"cpp",
+		"cpp.doxygen",
+		"objc",
+		"objcpp",
+		"cuda",
+	},
 	root_markers = {
-		".clangd",
-		".clang-tidy",
-		".clang-format",
-		"compile_commands.json",
-		"compile_flags.txt",
-		"configure.ac", -- AutoTools
-		".git",
+		compilation_database_markers,
+		clang_config_markers,
+		build_system_markers,
+		git_markers,
 	},
 	get_language_id = function(_, ftype)
-		local t = { objc = "objective-c", objcpp = "objective-cpp", cuda = "cuda-cpp" }
+		local t = {
+			objc = "objective-c",
+			objcpp = "objective-cpp",
+			cuda = "cuda-cpp",
+		}
 		return t[ftype] or ftype
 	end,
 	capabilities = {
