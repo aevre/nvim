@@ -4,7 +4,7 @@ M.url = "https://github.com/nvim-treesitter/nvim-treesitter-context"
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	opts = opts or {}
 	local bg_ctx = opts.transparent and (palette.bg_dim or "NONE") or (palette.bg_highlight or palette.bg_dim)

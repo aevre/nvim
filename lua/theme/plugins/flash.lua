@@ -4,7 +4,7 @@ M.url = "https://github.com/folke/flash.nvim"
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	local primary = palette.primary or palette.blue
 	local label_bg = palette.pink or palette.red

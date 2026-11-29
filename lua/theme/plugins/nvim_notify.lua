@@ -4,18 +4,17 @@ M.url = "https://github.com/rcarriga/nvim-notify"
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	opts = opts or {}
 	local float = palette.float or {}
 	local bg = opts.transparent and "NONE" or (float.bg or palette.bg_dim)
-	local border = palette.border_highlight or palette.border or palette.fg_gutter
 	local diag = palette.diag or {}
 	local colors = {
 		DEBUG = palette.comment or palette.fg_muted or palette.fg,
 		ERROR = diag.error or palette.red,
 		INFO = diag.info or palette.primary or palette.blue,
-		TRACE = palette.purple or palette.magenta,
+		TRACE = palette.purple or palette.maroon,
 		WARN = diag.warn or palette.yellow or palette.orange,
 	}
 

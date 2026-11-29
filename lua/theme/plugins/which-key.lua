@@ -4,7 +4,7 @@ M.url = "https://github.com/folke/which-key.nvim"
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	opts = opts or {}
 	local float_bg = opts.transparent and "NONE" or (palette.float and palette.float.bg or palette.bg_dim)
