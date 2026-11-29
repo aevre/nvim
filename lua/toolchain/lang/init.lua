@@ -86,18 +86,14 @@ local function collect_by_filetype(field, filetypes_field)
 
 	for _, definition in pairs(languages) do
 		local values = definition[field]
-		if not values then
-			goto continue
+		if values then
+			local filetypes = definition[filetypes_field] or definition.filetypes
+
+			for _, filetype in ipairs(filetypes) do
+				result[filetype] = result[filetype] or {}
+				extend_unique(result[filetype], values)
+			end
 		end
-
-		local filetypes = definition[filetypes_field] or definition.filetypes
-
-		for _, filetype in ipairs(filetypes) do
-			result[filetype] = result[filetype] or {}
-			extend_unique(result[filetype], values)
-		end
-
-		::continue::
 	end
 
 	return result
@@ -133,17 +129,15 @@ function M.get_treesitter()
 		filetypes = {},
 	}
 	for _, definition in pairs(languages) do
-		if not definition.treesitter then
-			goto continue
+		if definition.treesitter then
+			extend_unique(result.parsers, definition.treesitter)
+			each_filetype(definition, function(filetype)
+				add_unique(result.filetypes, filetype)
+			end)
+			for _, filetype in ipairs(definition.treesitter_filetypes or {}) do
+				add_unique(result.filetypes, filetype)
+			end
 		end
-		extend_unique(result.parsers, definition.treesitter)
-		each_filetype(definition, function(filetype)
-			add_unique(result.filetypes, filetype)
-		end)
-		for _, filetype in ipairs(definition.treesitter_filetypes or {}) do
-			add_unique(result.filetypes, filetype)
-		end
-		::continue::
 	end
 	return result
 end
@@ -192,27 +186,25 @@ function M.get_by_filetype(filetype)
 	---@type LanguageSpec?
 	local result
 	for _, definition in pairs(languages) do
-		if not vim.tbl_contains(definition.filetypes, filetype) then
-			goto continue
-		end
-		result = result or {
-			filetypes = {},
-		}
-		extend_unique(result.filetypes, definition.filetypes)
+		if vim.tbl_contains(definition.filetypes, filetype) then
+			result = result or {
+				filetypes = {},
+			}
+			extend_unique(result.filetypes, definition.filetypes)
 
-		for _, field in ipairs({
-			"formatters",
-			"linters",
-			"lsp",
-			"treesitter",
-			"debug",
-		}) do
-			if definition[field] then
-				result[field] = result[field] or {}
-				extend_unique(result[field], definition[field])
+			for _, field in ipairs({
+				"formatters",
+				"linters",
+				"lsp",
+				"treesitter",
+				"debug",
+			}) do
+				if definition[field] then
+					result[field] = result[field] or {}
+					extend_unique(result[field], definition[field])
+				end
 			end
 		end
-		::continue::
 	end
 	return result
 end

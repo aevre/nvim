@@ -14,7 +14,10 @@ return {
 		local ok, result = pcall(function()
 			return vim.system({ command, "--version" }, { text = true }):wait(3000)
 		end)
-		local major, minor = ok and (result.stdout or ""):match("(%d+)%.(%d+)")
+		local major, minor
+		if ok then
+			major, minor = (result.stdout or ""):match("(%d+)%.(%d+)")
+		end
 		major, minor = tonumber(major), tonumber(minor)
 		assert(
 			ok and result.code == 0 and major and (major > 14 or (major == 14 and minor >= 1)),
