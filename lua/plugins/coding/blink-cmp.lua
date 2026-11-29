@@ -30,6 +30,7 @@ return {
 			},
 			completion = {
 				trigger = { prefetch_on_insert = false },
+				ghost_text = { show_first_line_only = true },
 				menu = {
 					scrollbar = false,
 					border = "rounded",
@@ -54,12 +55,12 @@ return {
 			},
 			sources = {
 				default = {
-					"complete_func",
-					"omnifunc",
 					"lsp",
 					"snippets",
 					"path",
 					"buffer",
+					"complete_func",
+					"omnifunc",
 				},
 				providers = {
 					complete_func = {
@@ -112,6 +113,7 @@ return {
         ['<A-8>'] = { function(cmp) return cmp.accept({ index = 8 }) end },
         ['<A-9>'] = { function(cmp) return cmp.accept({ index = 9 }) end },
         ['<A-0>'] = { function(cmp) return cmp.accept({ index = 10 }) end },
+        ['<A-r>'] = { function(cmp) return cmp.show({ providers = { 'ripgrep' } }) end },
 				-- stylua: ignore end
 			},
 		},
