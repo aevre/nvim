@@ -8,6 +8,15 @@ local keys = {
 		end,
 		desc = "Lsp Info",
 	},
+	{
+		"<leader>lr",
+		function()
+			for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+				client:_restart()
+			end
+		end,
+		desc = "Restart LSP",
+	},
 }
 
 local function fzf(method)
