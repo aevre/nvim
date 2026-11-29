@@ -61,7 +61,7 @@ return {
 			fname
 		)
 
-		root_markers = Utils.root_markers_with_field(
+		root_markers = Utils.lsp.root_markers_with_field(
 			root_markers,
 			{ "vite.config.ts" },
 			{ "vite%-plus", "fmt:" },

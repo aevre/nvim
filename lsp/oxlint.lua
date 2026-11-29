@@ -49,7 +49,7 @@ return {
 
 	root_dir = function(bufnr, on_dir)
 		local fname = vim.api.nvim_buf_get_name(bufnr)
-		local root_markers = Utils.root_markers_with_field(
+		local root_markers = Utils.lsp.root_markers_with_field(
 			Utils.lsp.insert_package_json(
 				{ ".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts" },
 				{ "oxlint", "vite%-plus" },
