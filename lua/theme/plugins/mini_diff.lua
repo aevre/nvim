@@ -3,9 +3,9 @@ local M = {}
 M.url = "https://github.com/echasnovski/mini.diff"
 
 ---@param palette theme.Palette
----@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
-function M.get(palette, opts)
+---@param _ theme.Options
+---@return ThemeHighlightGroups
+function M.get(palette, _)
 	local git = palette.git or {}
 
 	return {

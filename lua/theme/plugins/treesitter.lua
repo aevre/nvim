@@ -2,8 +2,8 @@
 local M = {}
 
 ---@param palette theme.Palette
----@param _? theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@param _ theme.Options
+---@return ThemeHighlightGroups
 function M.get(palette, _)
 	local ret = {
 		-----------------------------------------------------------------------

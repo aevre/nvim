@@ -2,7 +2,7 @@ local M = {}
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	opts = opts or {}
 	local diag = palette.diag or {}

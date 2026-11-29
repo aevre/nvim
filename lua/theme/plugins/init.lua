@@ -155,6 +155,7 @@ end
 ---@param name string
 ---@param palette theme.Palette
 ---@param config theme.Options
+---@return ThemeHighlightGroups
 function M.get(name, palette, config)
 	return M.get_group(name).get(palette, config)
 end
@@ -189,6 +190,7 @@ end
 ---@param palette theme.Palette
 ---@param config theme.Options
 ---@param state? "declared"|"installed"|"loaded"|"imported"|"available"
+---@return ThemeHighlightGroups
 function M.setup(palette, config, state)
 	local groups = {}
 	local owners = {}

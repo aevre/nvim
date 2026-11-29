@@ -1,0 +1,1 @@
+---@alias ThemeHighlightGroups table<string, vim.api.keyset.highlight|string>

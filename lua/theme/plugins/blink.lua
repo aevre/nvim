@@ -4,7 +4,7 @@ M.url = "https://github.com/Saghen/blink.cmp"
 
 ---@param palette theme.Palette
 ---@param opts theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, opts)
 	local float_bg = opts.transparent and "NONE" or (palette.bg_highlight or palette.bg_dim)
 	local primary = palette.primary or palette.blue

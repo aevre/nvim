@@ -4,7 +4,7 @@ M.url = "https://github.com/goolord/alpha-nvim"
 
 ---@param palette theme.Palette
 ---@param _ theme.Options
----@return table<string, vim.api.keyset.highlight|string>
+---@return ThemeHighlightGroups
 function M.get(palette, _)
 	return {
 		AlphaHeader = { fg = palette.primary or palette.blue, bold = true },

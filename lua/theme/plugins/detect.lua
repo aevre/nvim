@@ -144,6 +144,12 @@ local function module_status(modules)
 	return installed, loaded, available
 end
 
+---@class theme.LazyPluginState
+---@field kind? "normal"|"clean"|"disabled"
+---@field cond? boolean
+---@field installed? boolean
+---@field loaded? table
+
 ---@class theme.PluginStatus
 ---@field declared boolean
 ---@field installed boolean
@@ -156,14 +162,15 @@ end
 function M.status(spec)
 	local plugin, managed = lazy_plugin(spec)
 	local module_installed, module_loaded, module_available = module_status(spec.modules)
+	---@type theme.LazyPluginState?
 	local state = plugin and plugin._ or nil
-	local enabled = plugin and state and state.kind ~= "disabled" and state.cond ~= false
+	local enabled = state ~= nil and state.kind ~= "disabled" and state.cond ~= false
 	local installed = module_installed
 	local loaded = module_loaded
 	local available = module_available
 	if managed then
-		installed = enabled and state.installed == true or false
-		loaded = enabled and state.loaded ~= nil or false
+		installed = enabled and state ~= nil and state.installed == true or false
+		loaded = enabled and state ~= nil and state.loaded ~= nil or false
 		available = enabled and installed or loaded
 	end
 
