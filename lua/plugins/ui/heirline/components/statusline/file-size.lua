@@ -1,5 +1,3 @@
-local common = require("plugins.ui.heirline.components.common")
-
 local function size()
 	local bytes = vim.api.nvim_buf_get_offset(0, vim.api.nvim_buf_line_count(0))
 	if bytes < 1024 then
