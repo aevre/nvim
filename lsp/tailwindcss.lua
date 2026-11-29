@@ -6,7 +6,20 @@
 --- npm install -g @tailwindcss/language-server
 ---@type vim.lsp.Config
 return {
-	cmd = { "tailwindcss-language-server", "--stdio" },
+	cmd = function(dispatchers, config)
+		local cmd = "tailwindcss-language-server"
+		local root_dir = config and config.root_dir
+
+		if root_dir then
+			local local_cmd = vim.fs.joinpath(root_dir, "node_modules/.bin", cmd)
+			if vim.fn.executable(local_cmd) == 1 then
+				cmd = local_cmd
+			end
+		end
+
+		---@diagnostic disable-next-line: redundant-parameter
+		return vim.lsp.rpc.start({ cmd, "--stdio" }, dispatchers)
+	end,
 	-- filetypes copied and adjusted from tailwindcss-intellisense
 	filetypes = {
 		-- html
@@ -104,11 +117,18 @@ return {
 		if not config.settings then
 			config.settings = {}
 		end
-		if not config.settings.editor then
-			config.settings.editor = {}
+
+		---@class TailwindEditorSettings
+		---@field tabSize? number
+		---@diagnostic disable-next-line: assign-type-mismatch
+		local editor = config.settings.editor
+		if type(editor) ~= "table" then
+			editor = {}
+			config.settings.editor = editor
 		end
-		if not config.settings.editor.tabSize then
-			config.settings.editor.tabSize = vim.lsp.util.get_effective_tabstop()
+		---@cast editor TailwindEditorSettings
+		if not editor.tabSize then
+			editor.tabSize = vim.lsp.util.get_effective_tabstop()
 		end
 	end,
 	workspace_required = true,

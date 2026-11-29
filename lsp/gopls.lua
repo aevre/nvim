@@ -129,8 +129,10 @@ return {
 	on_init = function(client)
 		-- workaround for gopls not supporting semanticTokensProvider
 		-- https://github.com/golang/go/issues/54531#issuecomment-1464982242
-		if not client.server_capabilities.semanticTokensProvider then
-			local semantic = client.config.capabilities.textDocument.semanticTokens
+		local semantic = client.config.capabilities
+			and client.config.capabilities.textDocument
+			and client.config.capabilities.textDocument.semanticTokens
+		if not client.server_capabilities.semanticTokensProvider and semantic then
 			client.server_capabilities.semanticTokensProvider = {
 				full = true,
 				legend = {

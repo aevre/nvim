@@ -8,7 +8,11 @@ vim.list_extend(libraries, {
 return {
 	cmd = { "lua-language-server" },
 	filetypes = { "lua" },
-	root_markers = { ".luarc.json", ".luarc.jsonc", ".git", "init.lua" },
+	root_markers = {
+		{ ".luarc.json", ".luarc.jsonc" },
+		{ "init.lua" },
+		{ ".git" },
+	},
 	settings = {
 		Lua = {
 			runtime = { pathStrict = true },

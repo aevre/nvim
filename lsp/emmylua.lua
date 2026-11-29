@@ -1,21 +1,26 @@
-local root_markers = {
+local lua_config_markers = {
 	".emmyrc.json",
 	".emmyrc.lua",
 	".luarc.json",
 	".luarc.jsonc",
+}
+local tool_config_markers = {
 	".luacheckrc",
 	".stylua.toml",
 	"stylua.toml",
 	"selene.toml",
 	"selene.yml",
-	".git",
 }
 
 ---@type vim.lsp.Config
 return {
 	cmd = { "emmylua_ls" },
 	filetypes = { "lua" },
-	root_markers = root_markers,
+	root_markers = {
+		lua_config_markers,
+		tool_config_markers,
+		{ ".git" },
+	},
 	settings = {
 		codeLens = { enable = true },
 		hint = { enable = true },

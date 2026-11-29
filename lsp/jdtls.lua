@@ -19,6 +19,19 @@ local function jvm_args()
 	return args
 end
 
+local build_project_markers = {
+	"mvnw",
+	"gradlew",
+	"settings.gradle",
+	"settings.gradle.kts",
+}
+
+local build_file_markers = {
+	"pom.xml",
+	"build.gradle",
+	"build.gradle.kts",
+}
+
 ---@type vim.lsp.Config
 return {
 	cmd = function(dispatchers, config)
@@ -31,12 +44,14 @@ return {
 		local cmd = { "jdtls", "-configuration", config_dir }
 		vim.list_extend(cmd, jvm_args())
 		vim.list_extend(cmd, { "-data", data_dir })
+		---@diagnostic disable-next-line: redundant-parameter
 		return vim.lsp.rpc.start(cmd, dispatchers)
 	end,
 	filetypes = { "java" },
 	workspace_required = true,
 	root_markers = {
-		{ "mvnw", "gradlew", "settings.gradle", "settings.gradle.kts", ".git" },
-		{ "pom.xml", "build.gradle", "build.gradle.kts" },
+		build_project_markers,
+		build_file_markers,
+		{ ".git" },
 	},
 }

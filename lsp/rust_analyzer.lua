@@ -4,9 +4,30 @@ vim.lsp.config("rust_analyzer", {
 			diagnostics = {
 				enable = false,
 			},
+			lens = {
+				debug = { enable = true },
+				enable = true,
+				implementations = { enable = true },
+				references = {
+					adt = { enable = true },
+					enumVariant = { enable = true },
+					method = { enable = true },
+					trait = { enable = true },
+				},
+				run = { enable = true },
+				updateTest = { enable = true },
+			},
 		},
 	},
 })
+
+local function executable_exists(command)
+	local exists = vim.fn.executable(command) == 1
+	if not exists then
+		vim.notify_once(("[rust_analyzer] %s not found."):format(command), vim.log.levels.WARN)
+	end
+	return exists
+end
 
 local function reload_workspace(bufnr)
 	local clients = vim.lsp.get_clients({ bufnr = bufnr, name = "rust_analyzer" })
@@ -121,6 +142,30 @@ local function debug_runnable(args)
 	end)
 end
 
+local function user_sysroot_src()
+	return vim.tbl_get(vim.lsp.config["rust_analyzer"], "settings", "rust-analyzer", "cargo", "sysrootSrc")
+end
+
+local sysroot_cache = {} ---@type table<string, string|false>
+
+local function default_sysroot_src()
+	local sysroot = vim.tbl_get(vim.lsp.config["rust_analyzer"], "settings", "rust-analyzer", "cargo", "sysroot")
+	if not sysroot then
+		local cwd = vim.fn.getcwd()
+		if sysroot_cache[cwd] == nil then
+			local ok, result = pcall(function()
+				return vim.system({ "rustc", "--print", "sysroot" }, { text = true }):wait()
+			end)
+			sysroot_cache[cwd] = ok and result.code == 0 and result.stdout and vim.trim(result.stdout) or false
+		end
+		sysroot = sysroot_cache[cwd] or nil
+	end
+
+	return sysroot and vim.fs.joinpath(sysroot, "lib/rustlib/src/rust/library") or nil
+end
+
+local workspace_cache = {}
+
 local function is_library(fname)
 	local user_home = vim.fs.normalize(vim.env.HOME)
 	local cargo_home = os.getenv("CARGO_HOME") or user_home .. "/.cargo"
@@ -129,8 +174,9 @@ local function is_library(fname)
 
 	local rustup_home = os.getenv("RUSTUP_HOME") or user_home .. "/.rustup"
 	local toolchains = rustup_home .. "/toolchains"
+	local sysroot_src = user_sysroot_src() or default_sysroot_src()
 
-	for _, item in ipairs({ toolchains, registry, git_registry }) do
+	for _, item in ipairs({ toolchains, registry, git_registry, sysroot_src }) do
 		if vim.fs.relpath(item, fname) then
 			local clients = vim.lsp.get_clients({ name = "rust_analyzer" })
 			return #clients > 0 and clients[#clients].config.root_dir or nil
@@ -143,6 +189,10 @@ return {
 	cmd = { "rust-analyzer" },
 	filetypes = { "rust" },
 	root_dir = function(bufnr, on_dir)
+		if not executable_exists("cargo") then
+			return
+		end
+
 		local fname = vim.api.nvim_buf_get_name(bufnr)
 		local reused_dir = is_library(fname)
 		if reused_dir then
@@ -158,6 +208,11 @@ return {
 				vim.fs.root(fname, { "rust-project.json" })
 					or vim.fs.dirname(vim.fs.find(".git", { path = fname, upward = true })[1])
 			)
+			return
+		end
+
+		if workspace_cache[cargo_crate_dir] then
+			on_dir(workspace_cache[cargo_crate_dir])
 			return
 		end
 
@@ -180,6 +235,7 @@ return {
 					end
 				end
 
+				workspace_cache[cargo_crate_dir] = cargo_workspace_root or cargo_crate_dir
 				on_dir(cargo_workspace_root or cargo_crate_dir)
 			else
 				vim.schedule(function()
