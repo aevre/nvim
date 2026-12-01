@@ -1,5 +1,5 @@
 ---@type LanguageSpec
 return {
-	filetypes = { "sql" },
-	formatters = { "sqruff" },
+  filetypes = { 'sql' },
+  formatters = { 'sqruff' },
 }

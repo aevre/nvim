@@ -1,9 +1,9 @@
 ---@type LanguageSpec
 return {
-	filetypes = {
-		"nu",
-	},
-	-- lsp = {
-	-- "nushell",
-	-- },
+  filetypes = {
+    'nu',
+  },
+  -- lsp = {
+  -- "nushell",
+  -- },
 }

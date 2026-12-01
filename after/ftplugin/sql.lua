@@ -1,1 +1,1 @@
-vim.bo.omnifunc = ""
+vim.bo.omnifunc = ''

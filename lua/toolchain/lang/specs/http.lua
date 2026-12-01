@@ -1,5 +1,5 @@
 ---@type LanguageSpec
 return {
-	filetypes = { "http" },
-	treesitter = { "http", "javascript" },
+  filetypes = { 'http' },
+  treesitter = { 'http', 'javascript' },
 }

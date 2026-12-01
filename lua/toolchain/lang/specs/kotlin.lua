@@ -1,2 +1,6 @@
 ---@type LanguageSpec
-return { filetypes = { "kotlin" }, lsp = { "kotlin-lsp" }, treesitter = { "kotlin" } }
+return {
+  filetypes = { 'kotlin' },
+  lsp = { 'kotlin-lsp' },
+  treesitter = { 'kotlin' },
+}

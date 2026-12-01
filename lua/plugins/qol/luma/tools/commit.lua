@@ -43,58 +43,85 @@ Return only the raw commit message without Markdown fences or explanation.
 
 ---@param output luma.ResultWindow
 local function commit(output)
-	local commit_message = vim.trim(output:get_text())
-	vim.system({ "git", "commit", "-F", "-" }, { text = true, stdin = commit_message }, function(result)
-		vim.schedule(function()
-			if result.code ~= 0 then
-				vim.notify("luma: " .. vim.trim(result.stderr), vim.log.levels.ERROR)
-				return
-			end
-			output:destroy()
-			vim.notify(vim.trim(result.stdout), vim.log.levels.INFO)
-			local ok, lazygit = pcall(require, "lazygit")
-			if ok then
-				lazygit.open()
-			end
-		end)
-	end)
+  local commit_message = vim.trim(output:get_text())
+  vim.system(
+    { 'git', 'commit', '-F', '-' },
+    { text = true, stdin = commit_message },
+    function(result)
+      vim.schedule(function()
+        if result.code ~= 0 then
+          vim.notify('luma: ' .. vim.trim(result.stderr), vim.log.levels.ERROR)
+          return
+        end
+        output:destroy()
+        vim.notify(vim.trim(result.stdout), vim.log.levels.INFO)
+        local ok, lazygit = pcall(require, 'lazygit')
+        if ok then
+          lazygit.open()
+        end
+      end)
+    end
+  )
 end
 
 ---@param _ string
 ---@param output luma.ResultWindow
 local function configure_output(_, output)
-	output:set_title(" c commit staged changes · y copy message ")
-	vim.keymap.set("n", "c", function()
-		commit(output)
-	end, { buffer = output.buf, desc = "Commit staged changes using the generated message" })
-	vim.keymap.set("n", "y", function()
-		local message = vim.trim(output:get_text())
-		vim.fn.setreg("+", message)
-		vim.notify("luma: commit message copied")
-	end, { buffer = output.buf, desc = "Copy the generated commit message to the clipboard" })
+  output:set_title(' c commit staged changes · y copy message ')
+  vim.keymap.set(
+    'n',
+    'c',
+    function()
+      commit(output)
+    end,
+    {
+      buffer = output.buf,
+      desc = 'Commit staged changes using the generated message',
+    }
+  )
+  vim.keymap.set(
+    'n',
+    'y',
+    function()
+      local message = vim.trim(output:get_text())
+      vim.fn.setreg('+', message)
+      vim.notify('luma: commit message copied')
+    end,
+    {
+      buffer = output.buf,
+      desc = 'Copy the generated commit message to the clipboard',
+    }
+  )
 end
 
 ---@param ctx luma.ToolContext
 return function(ctx)
-	vim.system({ "git", "diff", "--no-ext-diff", "--staged" }, { text = true }, function(result)
-		vim.schedule(function()
-			if result.code ~= 0 then
-				vim.notify("luma: " .. vim.trim(result.stderr or "git diff failed"), vim.log.levels.ERROR)
-				return
-			end
-			if vim.trim(result.stdout or "") == "" then
-				vim.notify("luma: no staged changes", vim.log.levels.WARN)
-				return
-			end
+  vim.system(
+    { 'git', 'diff', '--no-ext-diff', '--staged' },
+    { text = true },
+    function(result)
+      vim.schedule(function()
+        if result.code ~= 0 then
+          vim.notify(
+            'luma: ' .. vim.trim(result.stderr or 'git diff failed'),
+            vim.log.levels.ERROR
+          )
+          return
+        end
+        if vim.trim(result.stdout or '') == '' then
+          vim.notify('luma: no staged changes', vim.log.levels.WARN)
+          return
+        end
 
-			ctx.generate({
-				title = " Commit message… ",
-				system = SYSTEM_PROMPT,
-				user = result.stdout,
-				loading = "正在生成提交信息",
-				editable = true,
-				on_done = configure_output,
-			})
-		end)
-	end)
+        ctx.generate({
+          title = ' Commit message… ',
+          system = SYSTEM_PROMPT,
+          user = result.stdout,
+          loading = '正在生成提交信息',
+          editable = true,
+          on_done = configure_output,
+        })
+      end)
+    end
+  )
 end

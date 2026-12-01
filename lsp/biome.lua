@@ -12,85 +12,86 @@
 --- `biome` supports monorepos by default. It will automatically find the `biome.json` corresponding to the package you are working on, as described in the [documentation](https://biomejs.dev/guides/big-projects/#monorepo). This works without the need of spawning multiple instances of `biome`, saving memory.
 
 local package_manager_markers = {
-	"package-lock.json",
-	"yarn.lock",
-	"pnpm-lock.yaml",
-	"bun.lockb",
-	"bun.lock",
-	"deno.lock",
+  'package-lock.json',
+  'yarn.lock',
+  'pnpm-lock.yaml',
+  'bun.lockb',
+  'bun.lock',
+  'deno.lock',
 }
 
 local biome_config_markers = {
-	"biome.json",
-	"biome.jsonc",
-	".biome.json",
-	".biome.jsonc",
+  'biome.json',
+  'biome.jsonc',
+  '.biome.json',
+  '.biome.jsonc',
 }
 
 local git_markers = {
-	".git",
+  '.git',
 }
 
 local root_markers = {
-	package_manager_markers,
-	biome_config_markers,
-	git_markers,
+  package_manager_markers,
+  biome_config_markers,
+  git_markers,
 }
 
 ---@type vim.lsp.Config
 return {
-	cmd = function(dispatchers, config)
-		local cmd = "biome"
-		local root_dir = config and config.root_dir
+  cmd = function(dispatchers, config)
+    local cmd = 'biome'
+    local root_dir = config and config.root_dir
 
-		if root_dir then
-			local local_cmd = vim.fs.joinpath(root_dir, "node_modules/.bin", cmd)
-			if vim.fn.executable(local_cmd) == 1 then
-				cmd = local_cmd
-			end
-		end
+    if root_dir then
+      local local_cmd = vim.fs.joinpath(root_dir, 'node_modules/.bin', cmd)
+      if vim.fn.executable(local_cmd) == 1 then
+        cmd = local_cmd
+      end
+    end
 
-		---@diagnostic disable-next-line: redundant-parameter
-		return vim.lsp.rpc.start({ cmd, "lsp-proxy" }, dispatchers)
-	end,
-	filetypes = {
-		"astro",
-		"css",
-		"graphql",
-		"html",
-		"javascript",
-		"javascriptreact",
-		"json",
-		"jsonc",
-		"svelte",
-		"typescript",
-		"typescriptreact",
-		"vue",
-		"yaml",
-	},
-	workspace_required = true,
-	root_markers = root_markers,
-	root_dir = function(bufnr, on_dir)
-		local filename = vim.api.nvim_buf_get_name(bufnr)
+    ---@diagnostic disable-next-line: redundant-parameter
+    return vim.lsp.rpc.start({ cmd, 'lsp-proxy' }, dispatchers)
+  end,
+  filetypes = {
+    'astro',
+    'css',
+    'graphql',
+    'html',
+    'javascript',
+    'javascriptreact',
+    'json',
+    'jsonc',
+    'svelte',
+    'typescript',
+    'typescriptreact',
+    'vue',
+    'yaml',
+  },
+  workspace_required = true,
+  root_markers = root_markers,
+  root_dir = function(bufnr, on_dir)
+    local filename = vim.api.nvim_buf_get_name(bufnr)
 
-		local biome_config_files = vim.deepcopy(biome_config_markers)
+    local biome_config_files = vim.deepcopy(biome_config_markers)
 
-		biome_config_files = Utils.lsp.insert_package_json(biome_config_files, "biomejs", filename)
+    biome_config_files =
+      Utils.lsp.insert_package_json(biome_config_files, 'biomejs', filename)
 
-		local project_root = vim.fs.root(bufnr, root_markers) or vim.fn.getcwd()
+    local project_root = vim.fs.root(bufnr, root_markers) or vim.fn.getcwd()
 
-		local found = vim.fs.find(biome_config_files, {
-			path = filename,
-			type = "file",
-			limit = 1,
-			upward = true,
-			stop = vim.fs.dirname(project_root),
-		})[1]
+    local found = vim.fs.find(biome_config_files, {
+      path = filename,
+      type = 'file',
+      limit = 1,
+      upward = true,
+      stop = vim.fs.dirname(project_root),
+    })[1]
 
-		if not found then
-			return
-		end
+    if not found then
+      return
+    end
 
-		on_dir(project_root)
-	end,
+    on_dir(project_root)
+  end,
 }

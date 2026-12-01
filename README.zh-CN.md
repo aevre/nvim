@@ -25,15 +25,15 @@ nvim
 
 基本环境：
 
-| 依赖 | 用途 |
-| --- | --- |
-| Neovim 0.12、Git | 编辑器、插件安装、Git 功能 |
-| `zsh`；Windows 为 `nu` | 配置明确选择的 Shell，不直接沿用 `$SHELL` |
-| `rg`、`fzf` | 文本搜索、选择器和 ripgrep 补全源 |
-| C 编译工具链、`tree-sitter` CLI | Treesitter parser 构建；CLI 在 Mason 额外安装清单中 |
+| 依赖                                   | 用途                                                                |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| Neovim 0.12、Git                       | 编辑器、插件安装、Git 功能                                          |
+| `zsh`；Windows 为 `nu`                 | 配置明确选择的 Shell，不直接沿用 `$SHELL`                           |
+| `rg`、`fzf`                            | 文本搜索、选择器和 ripgrep 补全源                                   |
+| C 编译工具链、`tree-sitter` CLI        | Treesitter parser 构建；CLI 在 Mason 额外安装清单中                 |
 | Node.js/npm、Python、Go、Rust、Java 等 | 按语言及 Mason 包的实际安装要求准备；Mason 不负责安装所有语言运行时 |
-| Nerd Font | 文件、诊断与状态栏图标；GUI 字体配置为 `Maple Mono NF CN:h14` |
-| 系统剪贴板 provider | 本地 `unnamedplus` 剪贴板，具体工具由 `:checkhealth` 确认 |
+| Nerd Font                              | 文件、诊断与状态栏图标；GUI 字体配置为 `Maple Mono NF CN:h14`       |
+| 系统剪贴板 provider                    | 本地 `unnamedplus` 剪贴板，具体工具由 `:checkhealth` 确认           |
 
 blink.cmp 配置包含原生组件构建步骤；如构建失败，在 `:Lazy` 查看日志并按当前插件版本准备 Rust 工具链。更多可选命令（`lazygit`、`gh`、`zoxide`、`rmpc` 等）见[功能文档](docs/configuration.zh-CN.md)。
 
@@ -52,20 +52,20 @@ blink.cmp 配置包含原生组件构建步骤；如构建失败，在 `:Lazy` �
 
 以下为普通模式常用键，完整模式与加载条件见[快捷键参考](docs/keymaps.zh-CN.md)。
 
-| 按键 | 功能 |
-| --- | --- |
-| `<leader><space>` / `<leader>ff` | 查找文件 |
-| `<leader>/` | 搜索项目文本 |
-| `<leader>,` | 选择 buffer |
-| `<leader>e` | mini.files 文件浏览器；默认目录浏览由 Oil 接管 |
-| `<leader>gg` | Lazygit |
-| `<leader>tf` | 浮动终端 |
-| `<leader>cf` | 手动格式化 |
-| `<leader>cd` | 当前行诊断 |
-| `gd` / `gr` / `K` | LSP 定义、引用、悬浮文档（attach 后注册） |
-| `<leader>ca` / `<leader>cr` | LSP code action / rename |
-| `<leader>L` / `<leader>cm` | Lazy / Mason |
-| `<leader>?` | 当前 buffer 的快捷键提示 |
+| 按键                             | 功能                                           |
+| -------------------------------- | ---------------------------------------------- |
+| `<leader><space>` / `<leader>ff` | 查找文件                                       |
+| `<leader>/`                      | 搜索项目文本                                   |
+| `<leader>,`                      | 选择 buffer                                    |
+| `<leader>e`                      | mini.files 文件浏览器；默认目录浏览由 Oil 接管 |
+| `<leader>gg`                     | Lazygit                                        |
+| `<leader>tf`                     | 浮动终端                                       |
+| `<leader>cf`                     | 手动格式化                                     |
+| `<leader>cd`                     | 当前行诊断                                     |
+| `gd` / `gr` / `K`                | LSP 定义、引用、悬浮文档（attach 后注册）      |
+| `<leader>ca` / `<leader>cr`      | LSP code action / rename                       |
+| `<leader>L` / `<leader>cm`       | Lazy / Mason                                   |
+| `<leader>?`                      | 当前 buffer 的快捷键提示                       |
 
 autosave.nvim 使用 1000ms 延迟，关闭保存通知，并排除 Oil buffer；**没有配置 Conform 保存时自动格式化**。默认两空格缩进、相对行号、持久化撤销；SSH 环境下关闭 `unnamedplus` 系统剪贴板联动。
 

@@ -1,9 +1,9 @@
 -- tokyonight
 ---@type LazyPluginSpec
 return {
-	"folke/tokyonight.nvim",
-	lazy = true,
+  'folke/tokyonight.nvim',
+  lazy = true,
 
-	---@type tokyonight.Config
-	opts = {},
+  ---@type tokyonight.Config
+  opts = {},
 }

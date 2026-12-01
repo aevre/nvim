@@ -1,2 +1,2 @@
 ---@type LanguageSpec
-return { filetypes = { "qml", "qmljs" }, lsp = { "qmlls" } }
+return { filetypes = { 'qml', 'qmljs' }, lsp = { 'qmlls' } }

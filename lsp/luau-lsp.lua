@@ -1,12 +1,12 @@
 ---@type vim.lsp.Config
 return {
-	cmd = {
-		"luau-lsp",
-		"lsp",
-		"--definitions:@noctalia=noctalia.d.luau",
-	},
+  cmd = {
+    'luau-lsp',
+    'lsp',
+    '--definitions:@noctalia=noctalia.d.luau',
+  },
 
-	filetypes = { "luau" },
+  filetypes = { 'luau' },
 
-	root_markers = { ".git" },
+  root_markers = { '.git' },
 }
