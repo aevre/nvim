@@ -2,11 +2,7 @@
   "Public record": {
     "prefix": "record",
     "description": "Public record (Java 16+)",
-    "body": [
-      "public record ${1:User}(${2:String name}) {",
-      "\t$0",
-      "}"
-    ]
+    "body": ["public record ${1:User}(${2:String name}) {", "\t$0", "}"]
   },
   "Switch expression": {
     "prefix": "switch",
@@ -30,12 +26,7 @@
   "JUnit 5 test": {
     "prefix": "test",
     "description": "JUnit 5 test method (Test import required)",
-    "body": [
-      "@Test",
-      "void ${1:shouldWork}() {",
-      "\t$0",
-      "}"
-    ]
+    "body": ["@Test", "void ${1:shouldWork}() {", "\t$0", "}"]
   },
   "JUnit 5 parameterized test": {
     "prefix": "ptest",

@@ -11,29 +11,29 @@
 
 local M = {}
 ---@type table<string, LintSpec>
-local specs = require("toolchain.specs").load("lint", function(spec)
-	return type(spec.linter) == "table"
+local specs = require('toolchain.specs').load('lint', function(spec)
+  return type(spec.linter) == 'table'
 end)
 
 ---Return copies so plugin setup cannot mutate the cached specifications.
 ---@return table<string, LintLinter>
 function M.get_linter_configs()
-	local result = {}
-	for name, spec in pairs(specs) do
-		result[name] = vim.deepcopy(spec.linter)
-	end
-	return result
+  local result = {}
+  for name, spec in pairs(specs) do
+    result[name] = vim.deepcopy(spec.linter)
+  end
+  return result
 end
 
 function M.get_events()
-	local result = {}
-	for name, spec in pairs(specs) do
-		for _, event in ipairs(spec.events or {}) do
-			result[event] = result[event] or {}
-			result[event][#result[event] + 1] = name
-		end
-	end
-	return result
+  local result = {}
+  for name, spec in pairs(specs) do
+    for _, event in ipairs(spec.events or {}) do
+      result[event] = result[event] or {}
+      result[event][#result[event] + 1] = name
+    end
+  end
+  return result
 end
 
 return M

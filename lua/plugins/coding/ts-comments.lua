@@ -1,6 +1,6 @@
 ---@type LazyPluginSpec
 return {
-	"folke/ts-comments.nvim",
-	event = "BufEdit",
-	opts = {},
+  'folke/ts-comments.nvim',
+  event = 'BufEdit',
+  opts = {},
 }

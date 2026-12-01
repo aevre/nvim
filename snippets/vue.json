@@ -31,45 +31,27 @@
   "Required typed model": {
     "prefix": "model",
     "description": "Required typed model (Vue 3.4+)",
-    "body": [
-      "const ${1:model} = defineModel<${2:string}>({ required: true })",
-      "$0"
-    ]
+    "body": ["const ${1:model} = defineModel<${2:string}>({ required: true })", "$0"]
   },
   "Named required typed model": {
     "prefix": "modeln",
     "description": "Named required typed model (Vue 3.4+)",
-    "body": [
-      "const ${1:visible} = defineModel<${2:boolean}>('${1}', { required: true })",
-      "$0"
-    ]
+    "body": ["const ${1:visible} = defineModel<${2:boolean}>('${1}', { required: true })", "$0"]
   },
   "Typed slots": {
     "prefix": "slots",
     "description": "Typed slots (Vue 3.3+)",
-    "body": [
-      "defineSlots<{",
-      "\t${1:default}(props: { ${2:item}: ${3:Item} }): any",
-      "}>()",
-      "$0"
-    ]
+    "body": ["defineSlots<{", "\t${1:default}(props: { ${2:item}: ${3:Item} }): any", "}>()", "$0"]
   },
   "Expose component methods or state": {
     "prefix": "expose",
     "description": "Expose component methods or state",
-    "body": [
-      "defineExpose({ ${1:open} })",
-      "$0"
-    ]
+    "body": ["defineExpose({ ${1:open} })", "$0"]
   },
   "Watch a prop": {
     "prefix": "watchp",
     "description": "Watch a prop through a getter",
-    "body": [
-      "watch(() => props.${1:value}, (${2:value}, ${3:oldValue}) => {",
-      "\t$0",
-      "})"
-    ]
+    "body": ["watch(() => props.${1:value}, (${2:value}, ${3:oldValue}) => {", "\t$0", "})"]
   },
   "Watch effect with cleanup": {
     "prefix": "watche",
@@ -87,10 +69,6 @@
   "Scoped slot template": {
     "prefix": "slot",
     "description": "Scoped slot template",
-    "body": [
-      "<template #${1:default}=\"{ ${2:item} }\">",
-      "\t$0",
-      "</template>"
-    ]
+    "body": ["<template #${1:default}=\"{ ${2:item} }\">", "\t$0", "</template>"]
   }
 }

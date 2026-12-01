@@ -13,17 +13,17 @@
 
 The public entry point is provided by `require("toolchain")`:
 
-| Method | Return value |
-| --- | --- |
-| `setup()` | Registers an autocommand that lazily enables LSP by `FileType`. |
-| `get_formatters()` | Aggregates `filetype -> formatter[]` from language specifications. |
-| `get_formatter_configs()` | Returns the Conform formatter conditions provided by tool specifications. |
-| `get_linters()` | Aggregates `filetype -> linter[]` from language specifications. |
-| `get_linter_configs()` | Returns the nvim-lint linter conditions provided by tool specifications. |
-| `setup_debug(opts)` | Registers adapters/configurations and optional project provider. |
-| `get_treesitter()` | Returns the parsers declared by language specifications and the filetypes used to start those parsers. |
-| `get_language_by_filetype(ft)` | Merges the language specifications declaring that filetype; returns nil when none exists. |
-| `get_mason_packages(ft)` | Returns the Mason package names corresponding to language tools and extra tools. |
+| Method                         | Return value                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `setup()`                      | Registers an autocommand that lazily enables LSP by `FileType`.                                        |
+| `get_formatters()`             | Aggregates `filetype -> formatter[]` from language specifications.                                     |
+| `get_formatter_configs()`      | Returns the Conform formatter conditions provided by tool specifications.                              |
+| `get_linters()`                | Aggregates `filetype -> linter[]` from language specifications.                                        |
+| `get_linter_configs()`         | Returns the nvim-lint linter conditions provided by tool specifications.                               |
+| `setup_debug(opts)`            | Registers adapters/configurations and optional project provider.                                       |
+| `get_treesitter()`             | Returns the parsers declared by language specifications and the filetypes used to start those parsers. |
+| `get_language_by_filetype(ft)` | Merges the language specifications declaring that filetype; returns nil when none exists.              |
+| `get_mason_packages(ft)`       | Returns the Mason package names corresponding to language tools and extra tools.                       |
 
 Language specifications only describe the relationship between languages and tools; tool conditions, LSP startup arguments, and UI behavior are handled respectively by `format/specs/` / `lint/specs/`, `lsp/`, and plugin configuration.
 
@@ -69,15 +69,15 @@ return {
 
 Supported fields:
 
-| Field | Type | Purpose |
-| --- | --- | --- |
-| `filetypes` | `string[]` | The Neovim filetype corresponding to the language; required. |
-| `formatters` | `string[]` | The Conform formatter names for the language. |
-| `linters` | `string[]` | The nvim-lint linter names for the language. |
-| `lint_filetypes` | `string[]` | The filetypes on which linting actually runs; uses `filetypes` when omitted. |
-| `lsp` | `string[]` | The LSP names to enable on demand when opening the corresponding filetype. |
-| `debug` | `(string|LanguageDebug)[]` | Adapter IDs or explicit language configurations. |
-| `treesitter` | `string[]` | The Treesitter parser names to install and enable. |
+| Field                  | Type       | Purpose                                                                                      |
+| ---------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `filetypes`            | `string[]` | The Neovim filetype corresponding to the language; required.                                 |
+| `formatters`           | `string[]` | The Conform formatter names for the language.                                                |
+| `linters`              | `string[]` | The nvim-lint linter names for the language.                                                 |
+| `lint_filetypes`       | `string[]` | The filetypes on which linting actually runs; uses `filetypes` when omitted.                 |
+| `lsp`                  | `string[]` | The LSP names to enable on demand when opening the corresponding filetype.                   |
+| `debug`                | `(string   | LanguageDebug)[]`                                                                            | Adapter IDs or explicit language configurations. |
+| `treesitter`           | `string[]` | The Treesitter parser names to install and enable.                                           |
 | `treesitter_filetypes` | `string[]` | Additional filetypes that start those parsers without inheriting the language's other tools. |
 
 Use the array form even when there is only one value, such as `{ "stylua" }`. When multiple language specifications declare the same filetype, formatter, linter, LSP, and Treesitter aggregate queries deduplicate the results.
@@ -170,34 +170,34 @@ GraphQL and Handlebars currently have no formatter mapping. Luau uses `stylua` t
 
 The table below lists the Conform formatter, CLI linter, and LSP declarations in the specifications; `—` in the formatter column means no Conform mapping. Manual formatting can still fall back to an attached LSP that supports formatting. These declarations remain subject to tool availability, the service's own filetype/root requirements, and installation conditions. The Web formatting combination means `prettier → biome → oxfmt`.
 
-| Specification / filetype | Formatter | CLI linter | LSP |
-| --- | --- | --- | --- |
-| bash / bash, sh | shfmt | shellcheck | bash-language-server |
-| zsh / zsh | shfmt | zsh (`zsh -n`) | — |
-| c / c | clang_format | — | clangd |
-| cpp / cpp | clang_format | — | clangd |
-| css / css, scss, less | Web combination | — | css-lsp, css-variables-language-server, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
-| dart / dart | — | — | dartls |
-| go / go | goimports, gofumpt | golangcilint | gopls |
-| html / html | Web combination | — | html, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
-| java / java | — | — | jdtls (native LSP, isolated project workspace) |
-| javascript / javascript, javascriptreact | Web combination | eslint, oxlint (javascript only) | vtsls, biome, oxlint, cssmodules-language-server, oxfmt |
-| json / json, jsonc | Web combination | — | jsonls, biome, oxfmt |
-| kotlin / kotlin | — | — | kotlin-lsp |
-| lua / lua | stylua | selene | lua_ls |
-| luau / luau | stylua | — | luau-lsp |
-| markdown / markdown, markdown.mdx | Web combination | — | tailwindcss, oxfmt |
-| nix / nix | nixfmt | — | rnix |
-| nu / nu | — | — | — (nushell declaration is commented out) |
-| python / python | ruff_format, isort, yapf | — | pyright, ruff |
-| qml / qml, qmljs | — | — | qmlls |
-| rust / rust | rustfmt | — | rust_analyzer, bacon-ls |
-| sql / sql | sqruff | — | — |
-| toml / toml | taplo | — | tombi |
-| typescript / typescript, typescriptreact | Web combination | eslint, oxlint (typescript only) | vtsls, biome, oxlint, oxfmt |
-| vue / vue | Web combination | eslint, oxlint | vue_ls, vtsls, stylelint-language-server, tailwindcss, biome, oxfmt |
-| xml / xml, svg | xmlformatter | — | — |
-| yaml / yaml | Web combination | — | — |
+| Specification / filetype                 | Formatter                | CLI linter                       | LSP                                                                                                                 |
+| ---------------------------------------- | ------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| bash / bash, sh                          | shfmt                    | shellcheck                       | bash-language-server                                                                                                |
+| zsh / zsh                                | shfmt                    | zsh (`zsh -n`)                   | —                                                                                                                   |
+| c / c                                    | clang_format             | —                                | clangd                                                                                                              |
+| cpp / cpp                                | clang_format             | —                                | clangd                                                                                                              |
+| css / css, scss, less                    | Web combination          | —                                | css-lsp, css-variables-language-server, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
+| dart / dart                              | —                        | —                                | dartls                                                                                                              |
+| go / go                                  | goimports, gofumpt       | golangcilint                     | gopls                                                                                                               |
+| html / html                              | Web combination          | —                                | html, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt                                   |
+| java / java                              | —                        | —                                | jdtls (native LSP, isolated project workspace)                                                                      |
+| javascript / javascript, javascriptreact | Web combination          | eslint, oxlint (javascript only) | vtsls, biome, oxlint, cssmodules-language-server, oxfmt                                                             |
+| json / json, jsonc                       | Web combination          | —                                | jsonls, biome, oxfmt                                                                                                |
+| kotlin / kotlin                          | —                        | —                                | kotlin-lsp                                                                                                          |
+| lua / lua                                | stylua                   | selene                           | lua_ls                                                                                                              |
+| luau / luau                              | stylua                   | —                                | luau-lsp                                                                                                            |
+| markdown / markdown, markdown.mdx        | Web combination          | —                                | tailwindcss, oxfmt                                                                                                  |
+| nix / nix                                | nixfmt                   | —                                | rnix                                                                                                                |
+| nu / nu                                  | —                        | —                                | — (nushell declaration is commented out)                                                                            |
+| python / python                          | ruff_format, isort, yapf | —                                | pyright, ruff                                                                                                       |
+| qml / qml, qmljs                         | —                        | —                                | qmlls                                                                                                               |
+| rust / rust                              | rustfmt                  | —                                | rust_analyzer, bacon-ls                                                                                             |
+| sql / sql                                | sqruff                   | —                                | —                                                                                                                   |
+| toml / toml                              | taplo                    | —                                | tombi                                                                                                               |
+| typescript / typescript, typescriptreact | Web combination          | eslint, oxlint (typescript only) | vtsls, biome, oxlint, oxfmt                                                                                         |
+| vue / vue                                | Web combination          | eslint, oxlint                   | vue_ls, vtsls, stylelint-language-server, tailwindcss, biome, oxfmt                                                 |
+| xml / xml, svg                           | xmlformatter             | —                                | —                                                                                                                   |
+| yaml / yaml                              | Web combination          | —                                | —                                                                                                                   |
 
 Parser declarations are bash, zsh, c, cpp, go, gomod, gowork, gotmpl, java, javascript, json, kotlin, lua, markdown/markdown_inline, nix, python, rust, toml, typescript/tsx, vue/css/scss, xml, and yaml. The `gosum` filetype triggers the Go-related parsers; there is no separate `gosum` parser. The CSS, Dart, HTML, Luau, Nu, QML, and SQL specifications have no `treesitter` field.
 
@@ -243,12 +243,12 @@ Do not write project paths into language or tool specifications; these specifica
 
 After the Mason registry refresh at `VeryLazy`, open buffers and subsequent `FileType` events call `toolchain.get_mason_packages(ft)`. Installation is limited to mapped LSPs, formatters, linters and debug adapters for that filetype, plus auxiliary packages. Mason package names and runtime names may differ, for example:
 
-| Runtime name | Mason package name |
-| --- | --- |
-| `rust_analyzer` | `rust-analyzer` |
-| `clang_format` | `clang-format` |
-| `golangcilint` | `golangci-lint` |
-| `ruff_format` | `ruff` |
+| Runtime name    | Mason package name |
+| --------------- | ------------------ |
+| `rust_analyzer` | `rust-analyzer`    |
+| `clang_format`  | `clang-format`     |
+| `golangcilint`  | `golangci-lint`    |
+| `ruff_format`   | `ruff`             |
 
 Name mappings are located in `lua/toolchain/mason.lua`. Every LSP, formatter, or linter that Mason should install automatically needs an explicit entry in this mapping, even when its runtime name matches the Mason package name. Unmapped tools are still declared for use, but are not added to the automatic installation list unless listed in `extra_packages`.
 
@@ -313,14 +313,14 @@ Existing manual entries remain first; exact duplicate configurations are not app
 
 ### Initial support and limits
 
-| Language | Adapter | Configurations |
-| --- | --- | --- |
-| C / C++ | GDB | Select executable, attach process, select a built CTest command |
-| Rust | GDB | Shared defaults, manual Cargo artifact selection, rust-analyzer `debugSingle` build |
-| Go | Delve | Package, current file, package tests, current test, local process attach |
-| Python | debugpy | Current file, file with arguments, module, doctest, dynamic host/port attach |
-| JavaScript / TypeScript, including React filetypes | vscode-js-debug | Node launch/attach, source maps, Jest file/test-name launch |
-| Vue / Nuxt | vscode-js-debug | Node Inspector attach only |
+| Language                                           | Adapter         | Configurations                                                                      |
+| -------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| C / C++                                            | GDB             | Select executable, attach process, select a built CTest command                     |
+| Rust                                               | GDB             | Shared defaults, manual Cargo artifact selection, rust-analyzer `debugSingle` build |
+| Go                                                 | Delve           | Package, current file, package tests, current test, local process attach            |
+| Python                                             | debugpy         | Current file, file with arguments, module, doctest, dynamic host/port attach        |
+| JavaScript / TypeScript, including React filetypes | vscode-js-debug | Node launch/attach, source maps, Jest file/test-name launch                         |
+| Vue / Nuxt                                         | vscode-js-debug | Node Inspector attach only                                                          |
 
 GDB is the common Linux default for C/C++/Rust; LLDB can offer better macOS integration and Rust visualizers but needs a separate adapter spec. Compile native artifacts with debug symbols. The manual Cargo configuration selects existing metadata artifacts; rust-analyzer `debugSingle` instead builds its runnable and parses Cargo `compiler-artifact` JSON, but does not load Rust pretty printers. CTest discovery reads `ctest --show-only=json-v1` and launches the selected command directly, so it does not reproduce CTest fixtures, dependencies, or environment properties. Go current-file debugging only works for self-contained files; package tests run the package rather than discovering individual tests. Attach depends on OS permissions and adapter capabilities.
 

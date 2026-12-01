@@ -1,5 +1,5 @@
 ---@type LintSpec
 return {
-	linter = {},
-	events = { "BufWritePost" },
+  linter = {},
+  events = { 'BufWritePost' },
 }

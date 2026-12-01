@@ -1,1 +1,1 @@
-return require("notify.integrations.fzf")
+return require('notify.integrations.fzf')

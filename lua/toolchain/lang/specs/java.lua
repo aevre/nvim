@@ -1,2 +1,2 @@
 ---@type LanguageSpec
-return { filetypes = { "java" }, lsp = { "jdtls" }, treesitter = { "java" } }
+return { filetypes = { 'java' }, lsp = { 'jdtls' }, treesitter = { 'java' } }

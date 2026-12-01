@@ -1,9 +1,9 @@
 ---@type LanguageSpec
 return {
-	filetypes = {
-		"dart",
-	},
-	lsp = {
-		"dartls",
-	},
+  filetypes = {
+    'dart',
+  },
+  lsp = {
+    'dartls',
+  },
 }

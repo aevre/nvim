@@ -8,24 +8,24 @@
 
 Lazy imports `plugins` and the `coding`, `colorschemes`, `deps`, `editor`, `highlight`, `lsp`, `qol`, and `ui` categories. Use `:Lazy` to view plugin status.
 
-| Feature | Current implementation and trigger |
-| --- | --- |
-| Search | fzf-lua loads at startup and provides file, grep, Git, LSP, and custom sources |
-| File browsing | Oil loads at startup and takes over as the default explorer; mini.files is triggered by `<leader>e`; Oil diagnostics and Git extensions load for the `oil` filetype |
-| Completion | blink.cmp loads on `InsertEnter` / `CmdlineEnter`, using LSP, native `vim.snippet`, path, buffer, ripgrep, and Minuet sources |
-| Snippets | Native `vim.snippet` + friendly-snippets, plus VSCode-style snippets from `snippets/` |
-| Editing | blink.pairs, mini.ai/jump/move/splitjoin/surround, ts-comments, and ts-autotag mostly load on `BufEdit`; Dial provides increment/decrement operations |
-| Navigation | Flash loads on `VeryLazy`; Treesitter textobjects load on `BufEdit` |
-| Formatting and linting | Conform and nvim-lint load on `BufEdit`, with tool associations supplied by toolchain |
-| Git | mini.git and mini.diff load on `BufEdit`; CodeDiff loads through commands/keymaps; Lazygit uses a local terminal wrapper |
-| Outline and documentation comments | Aerial loads through `<leader>cs`; Neogen loads through commands/keymaps |
-| Sessions | session.nvim loads on `BufReadPre`; autosave is enabled, automatic restoration and saving on session switch are disabled; keymaps restore, select, or save sessions |
-| Search and replace | grug-far loads through commands/keymaps |
-| UI | Alpha loads on `VimEnter`, Heirline on `UIEnter`; Incline, indent guides, and Treesitter context load on `BufEdit` |
-| Messages and diagnostics | cmdline.nvim and notify.nvim load at startup for command-line/message UI and notifications; notify.nvim also handles LSP progress; tiny-inline-diagnostic loads on `LspAttach` and disables native virtual text |
-| Other | Which-key loads on `VeryLazy`; Yanky and Screenkey are triggered by keymaps; WakaTime loads on `BufEdit` |
-| HTTP | nvim-http-client loads through `VeryLazy`, `http/rest`, or keymaps; it searches upward for `http-client.env.json` |
-| AI | Luma loads from the local `~/Projects/lib/luma.nvim` checkout on `BufReadPost`; Minuet is a dependency of blink.cmp |
+| Feature                            | Current implementation and trigger                                                                                                                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search                             | fzf-lua loads at startup and provides file, grep, Git, LSP, and custom sources                                                                                                                                  |
+| File browsing                      | Oil loads at startup and takes over as the default explorer; mini.files is triggered by `<leader>e`; Oil diagnostics and Git extensions load for the `oil` filetype                                             |
+| Completion                         | blink.cmp loads on `InsertEnter` / `CmdlineEnter`, using LSP, native `vim.snippet`, path, buffer, ripgrep, and Minuet sources                                                                                   |
+| Snippets                           | Native `vim.snippet` + friendly-snippets, plus VSCode-style snippets from `snippets/`                                                                                                                           |
+| Editing                            | blink.pairs, mini.ai/jump/move/splitjoin/surround, ts-comments, and ts-autotag mostly load on `BufEdit`; Dial provides increment/decrement operations                                                           |
+| Navigation                         | Flash loads on `VeryLazy`; Treesitter textobjects load on `BufEdit`                                                                                                                                             |
+| Formatting and linting             | Conform and nvim-lint load on `BufEdit`, with tool associations supplied by toolchain                                                                                                                           |
+| Git                                | mini.git and mini.diff load on `BufEdit`; CodeDiff loads through commands/keymaps; Lazygit uses a local terminal wrapper                                                                                        |
+| Outline and documentation comments | Aerial loads through `<leader>cs`; Neogen loads through commands/keymaps                                                                                                                                        |
+| Sessions                           | session.nvim loads on `BufReadPre`; autosave is enabled, automatic restoration and saving on session switch are disabled; keymaps restore, select, or save sessions                                             |
+| Search and replace                 | grug-far loads through commands/keymaps                                                                                                                                                                         |
+| UI                                 | Alpha loads on `VimEnter`, Heirline on `UIEnter`; Incline, indent guides, and Treesitter context load on `BufEdit`                                                                                              |
+| Messages and diagnostics           | cmdline.nvim and notify.nvim load at startup for command-line/message UI and notifications; notify.nvim also handles LSP progress; tiny-inline-diagnostic loads on `LspAttach` and disables native virtual text |
+| Other                              | Which-key loads on `VeryLazy`; Yanky and Screenkey are triggered by keymaps; WakaTime loads on `BufEdit`                                                                                                        |
+| HTTP                               | nvim-http-client loads through `VeryLazy`, `http/rest`, or keymaps; it searches upward for `http-client.env.json`                                                                                               |
+| AI                                 | Luma loads from the local `~/Projects/lib/luma.nvim` checkout on `BufReadPost`; Minuet is a dependency of blink.cmp                                                                                             |
 
 Explicitly disabled specs: persistence.nvim, noice.nvim, nvim-notify, refactoring.nvim, mini.pairs, rainbow-delimiters.nvim, tiny-cmdline.nvim, transparent.nvim, mini.clue, neoscroll.nvim, snacks.nvim, and treesitter-parser-registry. `lspconfig.lua` returns an empty table; LSP is currently configured without the nvim-lspconfig plugin. Transparency comes from the local theme module and is unrelated to the disabled transparent.nvim.
 
@@ -47,20 +47,20 @@ Debugging uses the toolchain's DAP specs and adds only `nvim-dap` plus `nvim-dap
 
 ## Integrations You Need to Prepare Yourself
 
-| Tool or configuration | Use case |
-| --- | --- |
-| `lazygit` | `<leader>gg` |
-| `rmpc` | `<leader>tm` music terminal |
-| `zoxide` | fzf's directory history entry |
-| `gh` and GitHub authentication | GitHub issue / PR queries |
-| `curl` | External requests required by HTTP/API plugins |
-| `rustfmt` | Rust formatting; currently has no Mason name mapping and is usually installed through rustup |
-| Dart SDK | `dartls` invokes `dart language-server`; no Mason mapping |
-| Qt/QML environment | `qmlls` and the Qt tools required by the project |
-| Input method commands | The non-Windows branch checks `fcitx5-remote`, `fcitx-remote`, and `ibus` in order; if none is found, it warns and falls back to the fcitx5 command name |
-| WakaTime account configuration | The WakaTime plugin is enabled; you need to complete authentication yourself |
-| `OPENROUTER_TOKEN` | Minuet completion and Luma's OpenRouter model |
-| `TAVILY_TOKEN` | Luma web search |
+| Tool or configuration          | Use case                                                                                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lazygit`                      | `<leader>gg`                                                                                                                                             |
+| `rmpc`                         | `<leader>tm` music terminal                                                                                                                              |
+| `zoxide`                       | fzf's directory history entry                                                                                                                            |
+| `gh` and GitHub authentication | GitHub issue / PR queries                                                                                                                                |
+| `curl`                         | External requests required by HTTP/API plugins                                                                                                           |
+| `rustfmt`                      | Rust formatting; currently has no Mason name mapping and is usually installed through rustup                                                             |
+| Dart SDK                       | `dartls` invokes `dart language-server`; no Mason mapping                                                                                                |
+| Qt/QML environment             | `qmlls` and the Qt tools required by the project                                                                                                         |
+| Input method commands          | The non-Windows branch checks `fcitx5-remote`, `fcitx-remote`, and `ibus` in order; if none is found, it warns and falls back to the fcitx5 command name |
+| WakaTime account configuration | The WakaTime plugin is enabled; you need to complete authentication yourself                                                                             |
+| `OPENROUTER_TOKEN`             | Minuet completion and Luma's OpenRouter model                                                                                                            |
+| `TAVILY_TOKEN`                 | Luma web search                                                                                                                                          |
 
 Minuet and Luma use OpenRouter's `nvidia/nemotron-3.5-lightning:free` model. Luma chat history is saved in `stdpath('cache')/luma-history`, with at most 15 entries. User-defined Luma tools live in separate `lua/plugins/qol/luma/tools/*.lua` modules, so prompts and behavior can be customized per tool; for example, the commit prompt is in `tools/commit.lua`. `tools/translate.lua` opens an independent one-shot translator: each submission uses only the translation prompt and current input, clears the prompt, and saves history under `luma-history/tools/translate` without touching the main chat. Press `m` to switch its model and `h` to inspect translation history. `tools/word_translate.lua` translates the word under the cursor or a visual selection. Set `model = "name"` in either tool module to choose a tool-specific default; `nil` follows the global model. Commit and Bash execution require explicit confirmation in those user tool modules.
 
@@ -76,13 +76,13 @@ The theme gets its base colors from `lua/theme/palette.lua` and merges in `palet
 
 ## Troubleshooting
 
-| Symptom | Checks |
-| --- | --- |
-| Startup or plugin installation fails | Check `:messages` and `:Lazy` logs; verify Git, network access, the Neovim version, and the build environment |
-| Terminal or external command fails | Check `:set shell?` and verify `zsh` / `nu`; then check whether the specific command is in PATH |
-| LSP does not attach | `:set ft?` → `<leader>cL` to confirm the declaration → `:Mason` to confirm the package → `<leader>cl` to inspect status → check root and cmd in `lsp/`; you can also run `:checkhealth vim.lsp` |
-| Formatting does not run | Use `:ConformInfo` to inspect current formatters, executables, and logs; confirm that project configuration meets the requirements; saving alone does not invoke Conform |
-| Lint diagnostics are missing | Check `:lua vim.print(require('lint').linters_by_ft[vim.bo.filetype])`, the configuration file requirements, and whether the CLI is executable |
-| No Treesitter highlighting | Confirm the parser/filetype in the language spec, then check `:messages` and `:checkhealth nvim-treesitter`; the first installation requires waiting |
-| Garbled icons or clipboard failure | Use a Nerd Font and run `:checkhealth`; system clipboard synchronization is explicitly disabled over SSH |
-| Keymaps differ from expectations | Use `:verbose nmap <key>` / `:verbose imap <key>` to inspect the final definition and its source; lazy loading and LSP attachment can affect registration order |
+| Symptom                              | Checks                                                                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startup or plugin installation fails | Check `:messages` and `:Lazy` logs; verify Git, network access, the Neovim version, and the build environment                                                                                   |
+| Terminal or external command fails   | Check `:set shell?` and verify `zsh` / `nu`; then check whether the specific command is in PATH                                                                                                 |
+| LSP does not attach                  | `:set ft?` → `<leader>cL` to confirm the declaration → `:Mason` to confirm the package → `<leader>cl` to inspect status → check root and cmd in `lsp/`; you can also run `:checkhealth vim.lsp` |
+| Formatting does not run              | Use `:ConformInfo` to inspect current formatters, executables, and logs; confirm that project configuration meets the requirements; saving alone does not invoke Conform                        |
+| Lint diagnostics are missing         | Check `:lua vim.print(require('lint').linters_by_ft[vim.bo.filetype])`, the configuration file requirements, and whether the CLI is executable                                                  |
+| No Treesitter highlighting           | Confirm the parser/filetype in the language spec, then check `:messages` and `:checkhealth nvim-treesitter`; the first installation requires waiting                                            |
+| Garbled icons or clipboard failure   | Use a Nerd Font and run `:checkhealth`; system clipboard synchronization is explicitly disabled over SSH                                                                                        |
+| Keymaps differ from expectations     | Use `:verbose nmap <key>` / `:verbose imap <key>` to inspect the final definition and its source; lazy loading and LSP attachment can affect registration order                                 |

@@ -1,14 +1,14 @@
-local configs = { ".oxlintrc.json" }
+local configs = { '.oxlintrc.json' }
 
 ---@type LintSpec
 return {
-	linter = {
-		condition = function(ctx)
-			return #vim.fs.find(configs, {
-				path = ctx.dirname,
-				upward = true,
-				stop = vim.uv.os_homedir(),
-			}) > 0
-		end,
-	},
+  linter = {
+    condition = function(ctx)
+      return #vim.fs.find(configs, {
+        path = ctx.dirname,
+        upward = true,
+        stop = vim.uv.os_homedir(),
+      }) > 0
+    end,
+  },
 }

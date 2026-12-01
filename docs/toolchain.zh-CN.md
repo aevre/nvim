@@ -13,16 +13,16 @@
 
 公共入口由 `require("toolchain")` 提供：
 
-| 方法 | 返回内容 |
-| --- | --- |
-| `setup()` | 注册按 `FileType` 延迟启用 LSP 的自动命令。 |
-| `get_formatters()` | 从语言规格聚合 `filetype -> formatter[]`。 |
-| `get_formatter_configs()` | 返回工具规格提供的 Conform formatter 条件。 |
-| `get_linters()` | 从语言规格聚合 `filetype -> linter[]`。 |
-| `get_linter_configs()` | 返回工具规格提供的 nvim-lint linter 条件。 |
-| `get_treesitter()` | 返回语言规格声明的 parser 和用于启动 parser 的 filetype。 |
-| `get_language_by_filetype(ft)` | 合并声明该 filetype 的语言规格；不存在时返回 nil。 |
-| `get_mason_packages(ft)` | 返回语言工具和额外工具对应的 Mason 包名。 |
+| 方法                           | 返回内容                                                  |
+| ------------------------------ | --------------------------------------------------------- |
+| `setup()`                      | 注册按 `FileType` 延迟启用 LSP 的自动命令。               |
+| `get_formatters()`             | 从语言规格聚合 `filetype -> formatter[]`。                |
+| `get_formatter_configs()`      | 返回工具规格提供的 Conform formatter 条件。               |
+| `get_linters()`                | 从语言规格聚合 `filetype -> linter[]`。                   |
+| `get_linter_configs()`         | 返回工具规格提供的 nvim-lint linter 条件。                |
+| `get_treesitter()`             | 返回语言规格声明的 parser 和用于启动 parser 的 filetype。 |
+| `get_language_by_filetype(ft)` | 合并声明该 filetype 的语言规格；不存在时返回 nil。        |
+| `get_mason_packages(ft)`       | 返回语言工具和额外工具对应的 Mason 包名。                 |
 
 语言规格只描述语言与工具的关系；工具条件、LSP 启动参数和 UI 行为分别由
 对应的 `format/specs/` / `lint/specs/`、`lsp/` 和插件配置负责。
@@ -74,14 +74,14 @@ return {
 
 支持的字段：
 
-| 字段 | 类型 | 作用 |
-| --- | --- | --- |
-| `filetypes` | `string[]` | 语言对应的 Neovim filetype，必填。 |
-| `formatters` | `string[]` | 该语言的 Conform formatter 名称。 |
-| `linters` | `string[]` | 该语言的 nvim-lint linter 名称。 |
-| `lint_filetypes` | `string[]` | 实际运行 lint 的 filetype；省略时使用 `filetypes`。 |
-| `lsp` | `string[]` | 打开对应 filetype 时按需启用的 LSP 名称。 |
-| `treesitter` | `string[]` | 要安装和启用的 Treesitter parser 名称。 |
+| 字段                   | 类型       | 作用                                                   |
+| ---------------------- | ---------- | ------------------------------------------------------ |
+| `filetypes`            | `string[]` | 语言对应的 Neovim filetype，必填。                     |
+| `formatters`           | `string[]` | 该语言的 Conform formatter 名称。                      |
+| `linters`              | `string[]` | 该语言的 nvim-lint linter 名称。                       |
+| `lint_filetypes`       | `string[]` | 实际运行 lint 的 filetype；省略时使用 `filetypes`。    |
+| `lsp`                  | `string[]` | 打开对应 filetype 时按需启用的 LSP 名称。              |
+| `treesitter`           | `string[]` | 要安装和启用的 Treesitter parser 名称。                |
 | `treesitter_filetypes` | `string[]` | 额外触发这些 parser、但不继承语言其他工具的 filetype。 |
 
 即使只有一个值也使用数组形式，例如 `{ "stylua" }`。同一 filetype 被多个
@@ -204,34 +204,34 @@ Language Server 均不支持 zsh，因此改用原生 `zsh -n` 语法检查。
 这些声明仍受工具可用性、服务自身 filetype/root 和安装条件限制。
 Web 格式化组合指 `prettier → biome → oxfmt`。
 
-| 规格 / filetype | Formatter | CLI linter | LSP |
-| --- | --- | --- | --- |
-| bash / bash, sh | shfmt | shellcheck | bash-language-server |
-| zsh / zsh | shfmt | zsh（`zsh -n`） | — |
-| c / c | clang_format | — | clangd |
-| cpp / cpp | clang_format | — | clangd |
-| css / css, scss, less | Web 组合 | — | css-lsp, css-variables-language-server, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
-| dart / dart | — | — | dartls |
-| go / go | goimports, gofumpt | golangcilint | gopls |
-| html / html | Web 组合 | — | html, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
-| java / java | — | — | jdtls（原生 LSP、独立项目 workspace） |
-| javascript / javascript, javascriptreact | Web 组合 | eslint, oxlint（仅 javascript） | vtsls, biome, oxlint, cssmodules-language-server, oxfmt |
-| json / json, jsonc | Web 组合 | — | jsonls, biome, oxfmt |
-| kotlin / kotlin | — | — | kotlin-lsp |
-| lua / lua | stylua | selene | lua_ls |
-| luau / luau | stylua | — | luau-lsp |
-| markdown / markdown, markdown.mdx | Web 组合 | — | tailwindcss, oxfmt |
-| nix / nix | nixfmt | — | rnix |
-| nu / nu | — | — | —（nushell 声明被注释） |
-| python / python | ruff_format, isort, yapf | — | pyright, ruff |
-| qml / qml, qmljs | — | — | qmlls |
-| rust / rust | rustfmt | — | rust_analyzer, bacon-ls |
-| sql / sql | sqruff | — | — |
-| toml / toml | taplo | — | tombi |
-| typescript / typescript, typescriptreact | Web 组合 | eslint, oxlint（仅 typescript） | vtsls, biome, oxlint, oxfmt |
-| vue / vue | Web 组合 | eslint, oxlint | vue_ls, vtsls, stylelint-language-server, tailwindcss, biome, oxfmt |
-| xml / xml, svg | xmlformatter | — | — |
-| yaml / yaml | Web 组合 | — | — |
+| 规格 / filetype                          | Formatter                | CLI linter                      | LSP                                                                                                                 |
+| ---------------------------------------- | ------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| bash / bash, sh                          | shfmt                    | shellcheck                      | bash-language-server                                                                                                |
+| zsh / zsh                                | shfmt                    | zsh（`zsh -n`）                 | —                                                                                                                   |
+| c / c                                    | clang_format             | —                               | clangd                                                                                                              |
+| cpp / cpp                                | clang_format             | —                               | clangd                                                                                                              |
+| css / css, scss, less                    | Web 组合                 | —                               | css-lsp, css-variables-language-server, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt |
+| dart / dart                              | —                        | —                               | dartls                                                                                                              |
+| go / go                                  | goimports, gofumpt       | golangcilint                    | gopls                                                                                                               |
+| html / html                              | Web 组合                 | —                               | html, emmet-language-server, stylelint-language-server, tailwindcss, biome, oxfmt                                   |
+| java / java                              | —                        | —                               | jdtls（原生 LSP、独立项目 workspace）                                                                               |
+| javascript / javascript, javascriptreact | Web 组合                 | eslint, oxlint（仅 javascript） | vtsls, biome, oxlint, cssmodules-language-server, oxfmt                                                             |
+| json / json, jsonc                       | Web 组合                 | —                               | jsonls, biome, oxfmt                                                                                                |
+| kotlin / kotlin                          | —                        | —                               | kotlin-lsp                                                                                                          |
+| lua / lua                                | stylua                   | selene                          | lua_ls                                                                                                              |
+| luau / luau                              | stylua                   | —                               | luau-lsp                                                                                                            |
+| markdown / markdown, markdown.mdx        | Web 组合                 | —                               | tailwindcss, oxfmt                                                                                                  |
+| nix / nix                                | nixfmt                   | —                               | rnix                                                                                                                |
+| nu / nu                                  | —                        | —                               | —（nushell 声明被注释）                                                                                             |
+| python / python                          | ruff_format, isort, yapf | —                               | pyright, ruff                                                                                                       |
+| qml / qml, qmljs                         | —                        | —                               | qmlls                                                                                                               |
+| rust / rust                              | rustfmt                  | —                               | rust_analyzer, bacon-ls                                                                                             |
+| sql / sql                                | sqruff                   | —                               | —                                                                                                                   |
+| toml / toml                              | taplo                    | —                               | tombi                                                                                                               |
+| typescript / typescript, typescriptreact | Web 组合                 | eslint, oxlint（仅 typescript） | vtsls, biome, oxlint, oxfmt                                                                                         |
+| vue / vue                                | Web 组合                 | eslint, oxlint                  | vue_ls, vtsls, stylelint-language-server, tailwindcss, biome, oxfmt                                                 |
+| xml / xml, svg                           | xmlformatter             | —                               | —                                                                                                                   |
+| yaml / yaml                              | Web 组合                 | —                               | —                                                                                                                   |
 
 Parser 声明为 bash、zsh、c、cpp、go、gomod、gowork、gotmpl、java、javascript、
 json、kotlin、lua、markdown/markdown_inline、nix、python、rust、toml、typescript/tsx、
@@ -283,12 +283,12 @@ lint_filetypes = { "typescript" },
 `VeryLazy` 阶段刷新 Mason registry 后，会处理已打开的 buffer，并监听后续 `FileType`。调用 `toolchain.get_mason_packages(ft)`，仅安装该 filetype 声明且有映射的 LSP、formatter、linter、debug adapter，以及额外工具。Mason 包名与运行时
 名称可能不同，例如：
 
-| 运行时名称 | Mason 包名 |
-| --- | --- |
+| 运行时名称      | Mason 包名      |
+| --------------- | --------------- |
 | `rust_analyzer` | `rust-analyzer` |
-| `clang_format` | `clang-format` |
-| `golangcilint` | `golangci-lint` |
-| `ruff_format` | `ruff` |
+| `clang_format`  | `clang-format`  |
+| `golangcilint`  | `golangci-lint` |
+| `ruff_format`   | `ruff`          |
 
 名称映射位于 `lua/toolchain/mason.lua`。需要 Mason 自动安装的 LSP、formatter
 或 linter 都必须显式登记，即使运行时名称与 Mason 包名相同。未映射的工具仍会
@@ -360,14 +360,14 @@ require("toolchain").setup_debug()
 
 ### 初始支持与限制
 
-| 语言 | Adapter | 默认能力 |
-| --- | --- | --- |
-| C / C++ | GDB | 选择可执行文件、Attach 进程、选择已构建的 CTest 命令 |
-| Rust | GDB | 共享默认配置、手动 Cargo 产物选择、rust-analyzer runnable 自动构建调试 |
-| Go | Delve | Package、Current File、Package Tests、Attach 本地进程 |
-| Python | debugpy | File、Module、Attach 127.0.0.1:5678 |
-| JS / TS（含 React filetype） | vscode-js-debug | Node Launch、Inspector Attach、Source Maps、Jest 文件/测试名调试 |
-| Vue / Nuxt | vscode-js-debug | 仅 Node Inspector Attach |
+| 语言                         | Adapter         | 默认能力                                                               |
+| ---------------------------- | --------------- | ---------------------------------------------------------------------- |
+| C / C++                      | GDB             | 选择可执行文件、Attach 进程、选择已构建的 CTest 命令                   |
+| Rust                         | GDB             | 共享默认配置、手动 Cargo 产物选择、rust-analyzer runnable 自动构建调试 |
+| Go                           | Delve           | Package、Current File、Package Tests、Attach 本地进程                  |
+| Python                       | debugpy         | File、Module、Attach 127.0.0.1:5678                                    |
+| JS / TS（含 React filetype） | vscode-js-debug | Node Launch、Inspector Attach、Source Maps、Jest 文件/测试名调试       |
+| Vue / Nuxt                   | vscode-js-debug | 仅 Node Inspector Attach                                               |
 
 GDB 便于 Linux 上共享 C/C++/Rust；LLDB 在 macOS 集成和 Rust 可视化上可能更适合，可另加 Spec。请为构建产物启用 Debug Symbols；手动 Cargo 配置不会构建；rust-analyzer `debugSingle` 会构建，但不会加载 Rust pretty printer。CTest 使用官方 JSON 发现测试，直接启动命令并保留参数和工作目录，不执行 fixtures、依赖编排或环境属性。Go Current File 仅适合自包含文件，Package Tests 调试整个包，不发现单个测试；Attach 仍受系统权限和调试器能力限制。
 

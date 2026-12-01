@@ -25,15 +25,15 @@ On first launch, Git clones the stable branch of lazy.nvim, which then installs 
 
 Basic requirements:
 
-| Dependency | Purpose |
-| --- | --- |
-| Neovim 0.12, Git | Editor, plugin installation, and Git features |
-| `zsh`; `nu` on Windows | The explicitly configured shell; `$SHELL` is not used directly |
-| `rg`, `fzf` | Text search, pickers, and ripgrep completion source |
-| C toolchain, `tree-sitter` CLI | Building Treesitter parsers; the CLI is in Mason's extra package list |
+| Dependency                                | Purpose                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Neovim 0.12, Git                          | Editor, plugin installation, and Git features                                                   |
+| `zsh`; `nu` on Windows                    | The explicitly configured shell; `$SHELL` is not used directly                                  |
+| `rg`, `fzf`                               | Text search, pickers, and ripgrep completion source                                             |
+| C toolchain, `tree-sitter` CLI            | Building Treesitter parsers; the CLI is in Mason's extra package list                           |
 | Node.js/npm, Python, Go, Rust, Java, etc. | As required by your languages and Mason packages; Mason does not install every language runtime |
-| Nerd Font | File, diagnostic, and statusline icons; the GUI font is `Maple Mono NF CN:h14` |
-| System clipboard provider | Local `unnamedplus` integration; use `:checkhealth` to identify required tools |
+| Nerd Font                                 | File, diagnostic, and statusline icons; the GUI font is `Maple Mono NF CN:h14`                  |
+| System clipboard provider                 | Local `unnamedplus` integration; use `:checkhealth` to identify required tools                  |
 
 blink.cmp includes a native component build step. If it fails, inspect the logs in `:Lazy` and prepare the Rust toolchain required by the installed plugin version. See the [feature guide](docs/configuration.md) for optional commands such as `lazygit`, `gh`, `zoxide`, and `rmpc`.
 
@@ -52,20 +52,20 @@ Open a real project file, use `<leader>cl` to inspect LSP, and `<leader>cL` to i
 
 These are common normal-mode mappings. See the [keymap reference](docs/keymaps.md) for modes and loading conditions.
 
-| Key | Action |
-| --- | --- |
-| `<leader><space>` / `<leader>ff` | Find files |
-| `<leader>/` | Search project text |
-| `<leader>,` | Select a buffer |
-| `<leader>e` | Open mini.files; Oil handles default directory browsing |
-| `<leader>gg` | Lazygit |
-| `<leader>tf` | Floating terminal |
-| `<leader>cf` | Format manually |
-| `<leader>cd` | Current-line diagnostics |
-| `gd` / `gr` / `K` | LSP definition, references, hover (registered after attach) |
-| `<leader>ca` / `<leader>cr` | LSP code action / rename |
-| `<leader>L` / `<leader>cm` | Lazy / Mason |
-| `<leader>?` | Current-buffer keymap hints |
+| Key                              | Action                                                      |
+| -------------------------------- | ----------------------------------------------------------- |
+| `<leader><space>` / `<leader>ff` | Find files                                                  |
+| `<leader>/`                      | Search project text                                         |
+| `<leader>,`                      | Select a buffer                                             |
+| `<leader>e`                      | Open mini.files; Oil handles default directory browsing     |
+| `<leader>gg`                     | Lazygit                                                     |
+| `<leader>tf`                     | Floating terminal                                           |
+| `<leader>cf`                     | Format manually                                             |
+| `<leader>cd`                     | Current-line diagnostics                                    |
+| `gd` / `gr` / `K`                | LSP definition, references, hover (registered after attach) |
+| `<leader>ca` / `<leader>cr`      | LSP code action / rename                                    |
+| `<leader>L` / `<leader>cm`       | Lazy / Mason                                                |
+| `<leader>?`                      | Current-buffer keymap hints                                 |
 
 autosave.nvim uses a 1000ms delay, disables save notifications, and excludes Oil buffers. **Conform format-on-save is not configured.** Defaults include two-space indentation, relative line numbers, and persistent undo. Under SSH, `unnamedplus` system clipboard integration is disabled.
 

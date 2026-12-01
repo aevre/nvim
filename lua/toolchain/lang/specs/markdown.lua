@@ -1,7 +1,7 @@
 ---@type LanguageSpec
 return {
-	filetypes = { "markdown", "markdown.mdx" },
-	formatters = { "prettier", "biome", "oxfmt" },
-	lsp = { "tailwindcss", "oxfmt" },
-	treesitter = { "markdown", "markdown_inline" },
+  filetypes = { 'markdown', 'markdown.mdx' },
+  formatters = { 'prettier', 'biome', 'oxfmt' },
+  lsp = { 'tailwindcss', 'oxfmt' },
+  treesitter = { 'markdown', 'markdown_inline' },
 }

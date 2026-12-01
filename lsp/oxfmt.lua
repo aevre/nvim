@@ -13,67 +13,68 @@
 
 ---@type vim.lsp.Config
 return {
-	cmd = function(dispatchers, config)
-		local cmd = "oxfmt"
-		local root_dir = config and config.root_dir
+  cmd = function(dispatchers, config)
+    local cmd = 'oxfmt'
+    local root_dir = config and config.root_dir
 
-		if root_dir then
-			local local_cmd = vim.fs.joinpath(root_dir, "node_modules/.bin", cmd)
-			if vim.fn.executable(local_cmd) == 1 then
-				cmd = local_cmd
-			end
-		end
+    if root_dir then
+      local local_cmd = vim.fs.joinpath(root_dir, 'node_modules/.bin', cmd)
+      if vim.fn.executable(local_cmd) == 1 then
+        cmd = local_cmd
+      end
+    end
 
-		---@diagnostic disable-next-line: redundant-parameter
-		return vim.lsp.rpc.start({ cmd, "--lsp" }, dispatchers)
-	end,
-	filetypes = {
-		"javascript",
-		"javascriptreact",
-		"typescript",
-		"typescriptreact",
-		"toml",
-		"json",
-		"jsonc",
-		"json5",
-		"yaml",
-		"html",
-		"vue",
-		"handlebars",
-		"css",
-		"scss",
-		"less",
-		"graphql",
-		"markdown",
-		"svelte",
-		"astro",
-	},
-	workspace_required = true,
-	root_dir = function(bufnr, on_dir)
-		local fname = vim.api.nvim_buf_get_name(bufnr)
+    ---@diagnostic disable-next-line: redundant-parameter
+    return vim.lsp.rpc.start({ cmd, '--lsp' }, dispatchers)
+  end,
+  filetypes = {
+    'javascript',
+    'javascriptreact',
+    'typescript',
+    'typescriptreact',
+    'toml',
+    'json',
+    'jsonc',
+    'json5',
+    'yaml',
+    'html',
+    'vue',
+    'handlebars',
+    'css',
+    'scss',
+    'less',
+    'graphql',
+    'markdown',
+    'svelte',
+    'astro',
+  },
+  workspace_required = true,
+  root_dir = function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
 
-		-- Oxfmt resolves configuration by walking upward and using the nearest config file
-		-- to the file being processed. We therefore compute the root directory by locating
-		-- the closest `.oxfmtrc.json` / `.oxfmtrc.jsonc` (or `package.json` fallback) above the buffer.
-		local root_markers = Utils.lsp.insert_package_json(
-			{ ".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts" },
-			{ "oxfmt", "vite%-plus" },
-			fname
-		)
+    -- Oxfmt resolves configuration by walking upward and using the nearest config file
+    -- to the file being processed. We therefore compute the root directory by locating
+    -- the closest `.oxfmtrc.json` / `.oxfmtrc.jsonc` (or `package.json` fallback) above the buffer.
+    local root_markers = Utils.lsp.insert_package_json(
+      { '.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts' },
+      { 'oxfmt', 'vite%-plus' },
+      fname
+    )
 
-		root_markers = Utils.lsp.root_markers_with_field(
-			root_markers,
-			{ "vite.config.ts" },
-			{ "vite%-plus", "fmt:" },
-			fname,
-			"all"
-		)
-		-- Check if the buffer is using Oxfmt
-		local root_marker = vim.fs.find(root_markers, { path = fname, upward = true })[1]
-		if not root_marker then
-			return
-		end
+    root_markers = Utils.lsp.root_markers_with_field(
+      root_markers,
+      { 'vite.config.ts' },
+      { 'vite%-plus', 'fmt:' },
+      fname,
+      'all'
+    )
+    -- Check if the buffer is using Oxfmt
+    local root_marker =
+      vim.fs.find(root_markers, { path = fname, upward = true })[1]
+    if not root_marker then
+      return
+    end
 
-		on_dir(vim.fs.dirname(root_marker))
-	end,
+    on_dir(vim.fs.dirname(root_marker))
+  end,
 }

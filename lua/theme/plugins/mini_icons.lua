@@ -1,24 +1,24 @@
 local M = {}
 
-M.url = "https://github.com/echasnovski/mini.icons"
+M.url = 'https://github.com/echasnovski/mini.icons'
 
 ---@param palette theme.Palette
 ---@param _ theme.Options
 ---@return ThemeHighlightGroups
 function M.get(palette, _)
-	local diag = palette.diag or {}
+  local diag = palette.diag or {}
 
-	return {
-		MiniIconsGrey = { fg = palette.fg_muted or palette.comment },
-		MiniIconsPurple = { fg = palette.purple },
-		MiniIconsBlue = { fg = palette.blue },
-		MiniIconsAzure = { fg = diag.info or palette.teal or palette.blue },
-		MiniIconsCyan = { fg = palette.cyan },
-		MiniIconsGreen = { fg = palette.green },
-		MiniIconsYellow = { fg = palette.yellow },
-		MiniIconsOrange = { fg = palette.orange },
-		MiniIconsRed = { fg = palette.red },
-	}
+  return {
+    MiniIconsGrey = { fg = palette.fg_muted or palette.comment },
+    MiniIconsPurple = { fg = palette.purple },
+    MiniIconsBlue = { fg = palette.blue },
+    MiniIconsAzure = { fg = diag.info or palette.teal or palette.blue },
+    MiniIconsCyan = { fg = palette.cyan },
+    MiniIconsGreen = { fg = palette.green },
+    MiniIconsYellow = { fg = palette.yellow },
+    MiniIconsOrange = { fg = palette.orange },
+    MiniIconsRed = { fg = palette.red },
+  }
 end
 
 return M
