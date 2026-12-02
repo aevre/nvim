@@ -88,7 +88,7 @@ function M.setup(palette, transparent)
     StatusLine = { fg = palette.fg, bg = bg_dim },
     StatusLineNC = { fg = palette.fg_muted, bg = bg_deep },
     TabLine = { fg = palette.fg_muted, bg = bg_dim },
-    TabLineFill = { bg = bg_deep },
+    TabLineFill = { bg = bg_dim },
     TabLineSel = { fg = palette.primary_bright, bg = bg_highlight, bold = true },
 
     WinBar = { fg = palette.rosewater, bg = bg },

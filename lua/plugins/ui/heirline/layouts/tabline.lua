@@ -3,6 +3,15 @@ local utils = require('heirline.utils')
 local tabline = require('plugins.ui.heirline.components.tabline')
 
 local buflist_cache = {}
+local last_active_buf
+
+vim.api.nvim_create_autocmd('WinLeave', {
+  callback = function()
+    if vim.api.nvim_win_get_config(0).relative == '' and vim.bo.buflisted then
+      last_active_buf = vim.api.nvim_get_current_buf()
+    end
+  end,
+})
 local get_bufs = function()
   return vim.tbl_filter(function(bufnr)
     return vim.api.nvim_get_option_value('buflisted', { buf = bufnr })
@@ -35,6 +44,7 @@ local BufferBlock = {
     filename_max_length = 18,
   },
   init = function(self)
+    self.is_active = self.bufnr == self.active_buf
     -- File
     self.filepath = vim.api.nvim_buf_get_name(self.bufnr)
     self.filename = self.filepath == '' and '[No Name]'
@@ -62,7 +72,7 @@ local BufferBlock = {
 
   hl = function(self)
     return {
-      bg = self.is_active and self.palette.bg or self.palette.bg_dim,
+      bg = self.is_active and self.palette.bg_highlight or self.palette.bg_dim,
       bold = self.is_active,
     }
   end,
@@ -112,7 +122,7 @@ local Tabpage = {
   hl = function(self)
     return {
       fg = self.is_active and self.palette.primary or self.palette.comment,
-      bg = self.is_active and self.palette.bg or self.palette.bg_dim,
+      bg = self.is_active and self.palette.bg_highlight or self.palette.bg_dim,
       bold = self.is_active,
     }
   end,
@@ -137,6 +147,10 @@ local TabPages = {
 return {
   init = function(self)
     self.palette = require('theme').get_palette()
+    if vim.api.nvim_win_get_config(0).relative == '' and vim.bo.buflisted then
+      last_active_buf = vim.api.nvim_get_current_buf()
+    end
+    self.active_buf = last_active_buf
   end,
   tabline.Offset,
   BufferLine,

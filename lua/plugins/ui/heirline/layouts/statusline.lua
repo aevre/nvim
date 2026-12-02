@@ -33,6 +33,7 @@ return {
   statusline.Mode,
   statusline.Branch,
   statusline.Filename,
+  statusline.BufferStatus,
   common.Align,
   statusline.MacroRecording,
   common.Align,
