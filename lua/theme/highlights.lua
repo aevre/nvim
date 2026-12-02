@@ -162,10 +162,7 @@ function M.setup(palette, transparent)
       fg = palette.diag.info,
       bg = palette.diag.bg_info,
     },
-    DiagnosticVirtualTextHint = {
-      fg = palette.diag.hint,
-      bg = palette.diag.bg_hint,
-    },
+    DiagnosticVirtualTextHint = { fg = palette.diag.hint },
 
     -----------------------------------------------------------------------
     -- LSP
@@ -179,10 +176,7 @@ function M.setup(palette, transparent)
       bold = true,
     },
     LspCodeLens = { fg = palette.comment },
-    LspInlayHint = {
-      fg = palette.fg_gutter,
-      bg = transparent and 'NONE' or palette.bg_deep,
-    },
+    LspInlayHint = { fg = palette.fg_muted, italic = true },
 
     -----------------------------------------------------------------------
     -- Diff & Git
