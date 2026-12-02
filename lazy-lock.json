@@ -47,7 +47,7 @@
   "notify.nvim": { "branch": "master", "commit": "88364b0e63f00fe7f562fadf3fc8b381bd034a87" },
   "nui.nvim": { "branch": "main", "commit": "10fc361835c856ba4233ef5ea135b919bf3dce97" },
   "nvim-dap": { "branch": "master", "commit": "cfa2d58f4537aca6ca83e2de1a0d9f1491121264" },
-  "nvim-dap-view": { "branch": "main", "commit": "61e275e5ed5638f28495273212251d2145065756" },
+  "nvim-dap-view": { "branch": "main", "commit": "bfbbea7c5b1ba0a6de2079a8cc56000c09467f0b" },
   "nvim-http-client": { "branch": "main", "commit": "9d26f587e5276b9a551d526bc50d7be12a6c9ec1" },
   "nvim-lint": { "branch": "master", "commit": "6bf29b9dbdad60b38b489b23309c22ba6d4c915a" },
   "nvim-nio": { "branch": "master", "commit": "edcc181a875301dd21840189aa2f2f9ad69fc172" },
