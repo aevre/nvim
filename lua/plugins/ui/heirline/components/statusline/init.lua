@@ -2,6 +2,9 @@ return {
   Mode = require('plugins.ui.heirline.components.statusline.mode'),
   Branch = require('plugins.ui.heirline.components.statusline.branch'),
   Filename = require('plugins.ui.heirline.components.statusline.filename'),
+  BufferStatus = require(
+    'plugins.ui.heirline.components.statusline.buffer-status'
+  ),
   MacroRecording = require(
     'plugins.ui.heirline.components.statusline.macro-recording'
   ),
