@@ -120,12 +120,15 @@ return {
       capabilities = require('cmp_nvim_lsp').default_capabilities(),
     })
     cmp.setup(opts)
+    local cmdline_mapping = cmp.mapping.preset.cmdline({
+      ['<CR>'] = { c = cmp.mapping.confirm({ select = false }) },
+    })
     cmp.setup.cmdline({ '/', '?' }, {
-      mapping = cmp.mapping.preset.cmdline(),
+      mapping = cmdline_mapping,
       sources = { { name = 'buffer' } },
     })
     cmp.setup.cmdline(':', {
-      mapping = cmp.mapping.preset.cmdline(),
+      mapping = cmdline_mapping,
       sources = cmp.config.sources(
         { { name = 'path' } },
         { { name = 'cmdline' } }
