@@ -48,6 +48,12 @@ M.plugins = {
     repos = { 'saghen/blink.cmp' },
   },
   {
+    id = 'nvim-cmp',
+    adapter = 'cmp',
+    modules = { 'cmp' },
+    repos = { 'hrsh7th/nvim-cmp' },
+  },
+  {
     id = 'flash.nvim',
     adapter = 'flash',
     modules = { 'flash' },

@@ -5,7 +5,56 @@ return {
     'xzbdmw/colorful-menu.nvim',
     lazy = true,
     ---@type ColorfulMenuConfig
-    opts = {},
+    opts = { max_width = 30 },
+  },
+  {
+    'hrsh7th/nvim-cmp',
+    optional = true,
+    dependencies = { 'xzbdmw/colorful-menu.nvim', 'nvim-mini/mini.icons' },
+    opts = {
+      formatting = {
+        fields = { 'kind', 'abbr', 'menu' },
+        format = function(entry, item)
+          local icons = require('mini.icons')
+          local kind = item.kind
+          local icon, highlight = icons.get('lsp', kind)
+          if entry.source.name == 'minuet' then
+            icon = '󰚩'
+          elseif entry.source.name == 'path' then
+            local category = entry:get_completion_item().kind == 19
+                and 'directory'
+              or 'file'
+            icon, highlight = icons.get('default', category)
+          end
+          item.kind = icon or kind
+          item.kind_hl_group = highlight
+          local sources = {
+            luasnip = 'Snippet',
+            path = 'Path',
+            buffer = 'Buffer',
+            omni = 'Omni',
+            org = 'Org',
+            minuet = 'AI',
+            rg = 'Ripgrep',
+          }
+          local source = entry.source.name == 'nvim_lsp'
+              and entry.source:get_debug_name():gsub('^nvim_lsp:', 'LSP: ')
+            or sources[entry.source.name]
+            or entry.source.name
+          if vim.fn.strdisplaywidth(source) > 18 then
+            source = vim.fn.strcharpart(source, 0, 17) .. '…'
+          end
+          item.menu = '[' .. source .. ']'
+          local info = require('colorful-menu').cmp_highlights(entry)
+          if info then
+            item.abbr, item.abbr_hl_group = info.text, info.highlights
+          elseif vim.fn.strdisplaywidth(item.abbr) > 30 then
+            item.abbr = vim.fn.strcharpart(item.abbr, 0, 29) .. '…'
+          end
+          return item
+        end,
+      },
+    },
   },
   {
     'saghen/blink.cmp',
