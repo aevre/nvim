@@ -69,6 +69,7 @@ opt.cursorline = true -- 高亮当前行
 opt.signcolumn = 'yes' -- 始终显示左侧标志列（防止抖动）
 opt.laststatus = 3 -- 全局状态栏（Neovim 0.7+ 特性）
 opt.showmode = false -- 不显示模式信息（通常状态栏插件已提供）
+opt.showcmdloc = 'statusline' -- 在状态栏显示按键提示
 opt.ruler = false -- 隐藏标尺
 opt.termguicolors = true -- 开启 24 位真彩色支持
 opt.winminwidth = 5 -- 窗口最小宽度
