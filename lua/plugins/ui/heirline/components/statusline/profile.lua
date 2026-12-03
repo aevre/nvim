@@ -1,35 +1,23 @@
-local command
+local command = ''
+local ns = vim.api.nvim_create_namespace('heirline-showcmd')
 
-vim.ui_attach(
-  vim.api.nvim_create_namespace('heirline-profile'),
-  { ext_messages = true },
-  function(event, content)
-    if event ~= 'msg_showcmd' then
-      return
-    end
-
-    local chunks = {}
-    for _, chunk in ipairs(content or {}) do
-      chunks[#chunks + 1] = chunk[2] or ''
-    end
-    local value = vim.trim(table.concat(chunks))
-    if value == '' then
-      return
-    end
-
-    command = value:gsub('%%', '%%%%')
-    vim.schedule(function()
-      vim.cmd('redrawstatus')
-    end)
+vim.on_key(function(_, typed)
+  if typed == '' or command == '' then
+    return
   end
-)
+  command = ''
+  vim.schedule(function()
+    vim.cmd.redrawstatus()
+  end)
+end, ns)
 
 return {
-  condition = function()
-    return command ~= nil
-  end,
   {
     provider = function()
+      local value = vim.trim(vim.api.nvim_eval_statusline('%S', {}).str)
+      if value ~= '' then
+        command = value:gsub('%%', '%%%%')
+      end
       return command
     end,
     hl = function(self)
