@@ -73,7 +73,7 @@ opt.ruler = false -- 隐藏标尺
 opt.termguicolors = true -- 开启 24 位真彩色支持
 opt.winminwidth = 5 -- 窗口最小宽度
 opt.pumheight = 10 -- 补全菜单最大高度
-opt.pumblend = 10 -- 补全菜单透明度
+opt.pumblend = 0 -- 补全菜单透明度
 
 opt.guicursor = {
   'n-v-sm:block-Cursor',

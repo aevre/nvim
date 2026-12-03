@@ -67,6 +67,9 @@ return {
       blink = {
         enable_auto_complete = false,
       },
+      cmp = {
+        enable_auto_complete = false,
+      },
       lsp = {
         completion = { enable = false },
       },
@@ -77,6 +80,26 @@ return {
       debounce = 200,
       request_timeout = 15,
     },
+  },
+  {
+    'hrsh7th/nvim-cmp',
+    optional = true,
+    dependencies = { 'milanglacier/minuet-ai.nvim' },
+    opts = function(_, opts)
+      local cmp = require('cmp')
+      opts.sources = opts.sources or {}
+      table.insert(opts.sources, { name = 'minuet' })
+      opts.mapping = opts.mapping or {}
+      for key, preset in pairs({
+        ['<A-y>'] = 'openrouter',
+        ['<A-o>'] = 'ollama',
+      }) do
+        opts.mapping[key] = cmp.mapping(function()
+          require('minuet').change_preset(preset)
+          cmp.complete({ config = { sources = { { name = 'minuet' } } } })
+        end, { 'i' })
+      end
+    end,
   },
   {
     'saghen/blink.cmp',

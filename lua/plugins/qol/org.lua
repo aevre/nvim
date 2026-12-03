@@ -23,6 +23,17 @@ return {
     },
   },
   {
+    'hrsh7th/nvim-cmp',
+    optional = true,
+    dependencies = { 'xheisenbugx/org.nvim' },
+    opts = function(_, opts)
+      local cmp = require('cmp')
+      cmp.register_source('org', require('org.completion.cmp').new())
+      opts.sources = opts.sources or {}
+      opts.sources[#opts.sources + 1] = { name = 'org' }
+    end,
+  },
+  {
     'saghen/blink.cmp',
     optional = true,
     opts = {

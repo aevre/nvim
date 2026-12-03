@@ -3,6 +3,7 @@ return {
   ---@type LazyPluginSpec
   {
     'saghen/blink.cmp',
+    enabled = false,
     event = { 'InsertEnter', 'CmdlineEnter' },
     opts_extend = { 'sources.default' },
     dependencies = {
