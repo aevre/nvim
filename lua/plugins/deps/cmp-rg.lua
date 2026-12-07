@@ -2,6 +2,7 @@
 return {
   {
     'lukas-reineke/cmp-rg',
+    enabled = false,
     lazy = true,
   },
   {

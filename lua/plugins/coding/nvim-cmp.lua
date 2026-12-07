@@ -1,7 +1,8 @@
 ---@type LazyPluginSpec
 return {
   'hrsh7th/nvim-cmp',
-  lazy = false,
+  enabled = false,
+  event = { 'InsertEnter', 'CmdlineEnter' },
   opts_extend = { 'sources' },
   dependencies = {
     'hrsh7th/cmp-nvim-lsp',
@@ -120,8 +121,59 @@ return {
       capabilities = require('cmp_nvim_lsp').default_capabilities(),
     })
     cmp.setup(opts)
+    local select_next = function(fallback)
+      if cmp.visible() then
+        local search = vim.fn.getcmdtype() ~= ':'
+        cmp.select_next_item({
+          behavior = search and cmp.SelectBehavior.Insert
+            or cmp.SelectBehavior.Select,
+        })
+      else
+        fallback()
+      end
+    end
+    local select_prev = function(fallback)
+      if cmp.visible() then
+        local search = vim.fn.getcmdtype() ~= ':'
+        cmp.select_prev_item({
+          behavior = search and cmp.SelectBehavior.Insert
+            or cmp.SelectBehavior.Select,
+        })
+      else
+        fallback()
+      end
+    end
     local cmdline_mapping = cmp.mapping.preset.cmdline({
       ['<CR>'] = { c = cmp.mapping.confirm({ select = false }) },
+      ['<Tab>'] = {
+        c = function(fallback)
+          if cmp.visible() then
+            select_next(fallback)
+          else
+            cmp.complete()
+          end
+        end,
+      },
+      ['<S-Tab>'] = {
+        c = function(fallback)
+          if cmp.visible() then
+            select_prev(fallback)
+          else
+            cmp.complete()
+          end
+        end,
+      },
+      ['<C-z>'] = {
+        c = function(fallback)
+          if cmp.visible() then
+            select_next(fallback)
+          else
+            cmp.complete()
+          end
+        end,
+      },
+      ['<C-n>'] = { c = select_next },
+      ['<C-p>'] = { c = select_prev },
     })
     cmp.setup.cmdline({ '/', '?' }, {
       mapping = cmdline_mapping,

@@ -3,6 +3,7 @@ return {
   {
     'L3MON4D3/LuaSnip',
     lazy = true,
+    enabled = false,
     dependencies = { 'rafamadriz/friendly-snippets' },
     config = function()
       local loader = require('luasnip.loaders.from_vscode')
@@ -12,6 +13,7 @@ return {
   },
   {
     'saadparwaiz1/cmp_luasnip',
+    enabled = false,
     lazy = true,
   },
   {

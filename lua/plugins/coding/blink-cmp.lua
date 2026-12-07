@@ -3,7 +3,7 @@ return {
   ---@type LazyPluginSpec
   {
     'saghen/blink.cmp',
-    enabled = false,
+    -- enabled = false,
     event = { 'InsertEnter', 'CmdlineEnter' },
     opts_extend = { 'sources.default' },
     dependencies = {
@@ -30,7 +30,9 @@ return {
         },
       },
       completion = {
-        trigger = { prefetch_on_insert = false },
+        trigger = {
+          prefetch_on_insert = false,
+        },
         ghost_text = { show_first_line_only = true },
         menu = {
           scrollbar = false,
