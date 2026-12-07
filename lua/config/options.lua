@@ -1,3 +1,5 @@
+-- vim.opt accepts raw values on assignment, but its type only describes reads.
+---@diagnostic disable: assign-type-mismatch
 local opt = vim.opt
 local g = vim.g
 
