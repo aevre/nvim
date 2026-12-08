@@ -31,7 +31,7 @@ return {
     models = {
       openrouter = {
         backend = 'openai',
-        model = 'nvidia/nemotron-3.5-lightning:free',
+        model = 'particle-ai/particle-1:free',
         url = 'https://openrouter.ai/api/v1/chat/completions',
         api_key = 'OPENROUTER_TOKEN',
       },
