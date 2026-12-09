@@ -1,12 +1,12 @@
 ---@type LazyPluginSpec
 return {
   'aevre/scroll.nvim',
+  enabled = false,
   name = 'scroll.nvim',
   dir = vim.env.NVIM_PLUGIN_MODE == 'dev' and vim.fn.expand(
     '~/Projects/lib/scroll.nvim'
   ) or nil,
   event = 'UIEnter',
-  dependencies = { 'animate.nvim' },
   opts = {
     enabled = true,
     animate = {

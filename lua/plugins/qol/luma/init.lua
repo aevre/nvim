@@ -6,10 +6,7 @@ return {
   ) or nil,
   name = 'luma.nvim',
   event = 'BufReadPost',
-  dependencies = {
-    'win.nvim',
-    'animate.nvim',
-  },
+  dependencies = { 'win.nvim', 'animate.nvim' },
   ---@type luma.ConfigInput
   opts = {
     model = 'openrouter',

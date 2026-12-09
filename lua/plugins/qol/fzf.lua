@@ -120,7 +120,7 @@ return {
     {
       '<leader>n',
       function()
-        require('notify').picker()
+        require('lib.notify').picker()
       end,
       desc = 'Notification History',
     },
@@ -128,7 +128,7 @@ return {
     {
       '<leader>fn',
       function()
-        require('notify').picker({ kind = 'fidget' })
+        require('lib.notify').picker({ kind = 'fidget' })
       end,
       desc = 'Fidget History',
     },

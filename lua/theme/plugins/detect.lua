@@ -155,6 +155,7 @@ end
 ---@field installed boolean
 ---@field loaded boolean
 ---@field imported boolean
+---@field builtin boolean
 ---@field available boolean
 
 ---@param spec table
@@ -182,7 +183,8 @@ function M.status(spec)
     installed = installed,
     loaded = loaded,
     imported = (not managed or loaded) and module_loaded,
-    available = available,
+    builtin = spec.builtin == true,
+    available = available or spec.builtin == true,
   }
 end
 
