@@ -116,8 +116,29 @@ local function open_pum(items, selected, row, col, grid)
     focusable = false,
     zindex = 201,
   }
+  local current_win = vim.api.nvim_get_current_win()
+  if grid ~= -1 and vim.bo.filetype == 'core_input' then
+    local origin = vim.api.nvim_win_get_position(current_win)
+    local below = origin[1] + vim.api.nvim_win_get_height(current_win) + 1
+    local border = config.popupmenu.border ~= 'none'
+        and config.popupmenu.border ~= ''
+        and 2
+      or 0
+    if below + height + border <= vim.o.lines then
+      opts.row = below
+    else
+      opts.anchor = 'SW'
+      opts.row = math.max(1, origin[1] - 1)
+      opts.height = math.max(1, math.min(height, opts.row - border))
+    end
+    opts.col = math.max(0, math.min(col, vim.o.columns - width - border))
+    opts.width = math.max(1, math.min(width, vim.o.columns - opts.col - border))
+    opts.zindex =
+      math.max(201, (vim.api.nvim_win_get_config(current_win).zindex or 50) + 1)
+    pum_height = opts.height
+  end
   local cmd_win, cursor_row, popup_col = commandline.popup_anchor(grid, col)
-  if cmd_win and cursor_row and popup_col then
+  if grid == -1 and cmd_win and cursor_row and popup_col then
     opts.relative = 'win'
     opts.win = cmd_win
     opts.row = cursor_row

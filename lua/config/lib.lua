@@ -26,7 +26,6 @@ function M.setup()
   require('lib.terminal').setup({
     win = {
       style = 'terminal',
-      backdrop = { blend = 90 },
       wo = {
         winhighlight = table.concat({
           'Normal:TerminalNormal',
@@ -61,7 +60,6 @@ function M.setup()
       selectedLineBgColor = { bg = 'Visual' },
       unstagedChangesColor = { fg = 'diffRemoved' },
     },
-    win = { backdrop = { blend = 90 } },
   })
 
   require('lib.scroll').setup({
@@ -186,6 +184,8 @@ function M.setup()
       end
     end
   )
+
+  require('lib.input').setup()
 
   require('lib.cmdline').setup({
     cmdline = {
