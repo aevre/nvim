@@ -2,6 +2,7 @@
 return {
   'nvim-treesitter/nvim-treesitter-context',
   event = 'BufEdit',
+  enabled = false,
 
   ---@type TSContext.Config
   opts = {
