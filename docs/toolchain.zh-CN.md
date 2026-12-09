@@ -165,6 +165,8 @@ Linter 也遵循相同规则。语言规格中的 `linters` 只声明语言使�
 工具规格中的 `linter.condition` 决定该 linter 在当前项目中是否启用。条件由
 本配置的 linter 回调在调用 `lint.try_lint()` 前根据当前文件路径执行。
 
+在项目文件中按 `<leader>cg`，根据当前 filetype 声明的 linter 从 `lua/toolchain/lint/config/` 复制配置模板；有多个可选模板（例如 ESLint 和 Oxlint）时使用 `vim.ui.select` 选择。现提供 GolangCI-Lint、ESLint、Oxlint、Selene 和 ShellCheck 模板。每个 lint spec 的 `config_files` 列出可识别的文件名，第一个也是模板名和默认目标文件名。创建前通过 `vim.ui.select` 显示完整目标路径，选择“Cancel”或“Create”（取消排在第一项）。目标目录复用 `utils.project.get_marker_root()`，从当前文件向上寻找最近的项目标记（包括 `go.mod`、`go.work`、`package.json`）；子项目标记优先于外层 `.git`，找不到则使用当前文件目录。不依赖 LSP 根目录，因为 LSP 可能尚未启动，也可能返回整个仓库。已有配置直接打开，不弹出创建确认，也不覆盖；取消不会修改文件。无模板的 linter（如 zsh）会提示。选择依据是 filetype 声明，而非 `condition`：ESLint/Oxlint 正是依赖即将创建的配置才会启用。linter 仍按自身规则发现配置；如果 CLI 从工作目录查找，请从项目根目录启动 Neovim 或用 `<leader>fe` 切换。
+
 当前带项目配置条件的 linter：
 
 - ESLint：找到 ESLint 配置文件后才生效。
