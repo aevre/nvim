@@ -1,11 +1,11 @@
 ---@type LazyPluginSpec
 return {
   'aevre/terminal.nvim',
+  enabled = false,
   name = 'terminal.nvim',
   dir = vim.env.NVIM_PLUGIN_MODE == 'dev' and vim.fn.expand(
     '~/Projects/lib/terminal.nvim'
   ) or nil,
-  dependencies = { 'win.nvim' },
   opts = {
     win = {
       style = 'terminal',

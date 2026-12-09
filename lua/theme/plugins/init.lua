@@ -6,6 +6,7 @@ local detect = require('theme.plugins.detect')
 ---@field id string
 ---@field adapter string
 ---@field always? boolean
+---@field builtin? boolean
 ---@field modules? string[]
 ---@field names? string[]
 ---@field repos? string[]
@@ -20,13 +21,15 @@ M.plugins = {
   {
     id = 'cmdline.nvim',
     adapter = 'cmdline',
-    modules = { 'cmdline' },
+    builtin = true,
+    modules = { 'lib.cmdline' },
     repos = { 'aevre/cmdline.nvim' },
   },
   {
     id = 'win.nvim',
     adapter = 'win',
-    modules = { 'win' },
+    builtin = true,
+    modules = { 'lib.win' },
     repos = { 'aevre/win.nvim' },
   },
   {
@@ -130,7 +133,8 @@ M.plugins = {
   {
     id = 'notify.nvim',
     adapter = 'notify',
-    modules = { 'notify' },
+    builtin = true,
+    modules = { 'lib.notify' },
     repos = { 'aevre/notify.nvim' },
     urls = { 'https://codeberg.org/aevre/notify.nvim' },
     priority = 20,
@@ -139,7 +143,8 @@ M.plugins = {
   {
     id = 'terminal.nvim',
     adapter = 'terminal',
-    modules = { 'terminal' },
+    builtin = true,
+    modules = { 'lib.terminal' },
     repos = { 'aevre/terminal.nvim' },
   },
   {
@@ -290,7 +295,7 @@ function M.setup(palette, config, state)
   state = state or 'installed'
 
   for _, spec in ipairs(M.plugins) do
-    if spec.always or detect.has(spec, state) then
+    if spec.always or spec.builtin or detect.has(spec, state) then
       merge(groups, owners, spec, M.get(spec.adapter, palette, config))
     end
   end

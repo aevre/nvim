@@ -1,11 +1,11 @@
 ---@type LazyPluginSpec
 return {
   'aevre/lazygit.nvim',
+  enabled = false,
   name = 'lazygit.nvim',
   dir = vim.env.NVIM_PLUGIN_MODE == 'dev' and vim.fn.expand(
     '~/Projects/lib/lazygit.nvim'
   ) or nil,
-  dependencies = { 'terminal.nvim' },
   opts = {
     configure = true,
     config = {

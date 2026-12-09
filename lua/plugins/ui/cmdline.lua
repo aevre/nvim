@@ -1,7 +1,7 @@
 ---@type LazyPluginSpec
 return {
   'aevre/cmdline.nvim',
-  -- enabled = false,
+  enabled = false,
   name = 'cmdline.nvim',
   dir = vim.env.NVIM_PLUGIN_MODE == 'dev' and vim.fn.expand(
     '~/Projects/lib/cmdline.nvim'
