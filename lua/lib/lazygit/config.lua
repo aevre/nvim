@@ -23,7 +23,9 @@ local defaults = {
     selectedLineBgColor = { bg = 'Visual' },
     unstagedChangesColor = { fg = 'DiagnosticError' },
   },
-  win = {},
+  win = {
+    backdrop = false,
+  },
 }
 
 ---@type lib.lazygit.Config

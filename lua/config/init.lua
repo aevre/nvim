@@ -10,13 +10,13 @@ require('config.options')
 
 -- local colorschemes = "tokyonight"
 
+require('config.lib').setup()
 require('theme').setup({ json = true })
 require('config.filetype')
 require('config.autocmds')
 require('config.keymaps')
 require('config.lsp')
 require('config.bootstrap')
-require('config.lib').setup()
 require('config.events').setup()
 require('config.lazy').setup()
 -- require("config.colorschemes").setup(colorschemes)

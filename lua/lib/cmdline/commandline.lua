@@ -291,9 +291,13 @@ local function redraw_cmdline()
     height = height,
     border = view.border or config.cmdline.opts.border,
   }
-  local title = view_position(view) == 'mini' and nil
-    or format.title
-    or view.title
+  local prompt_title = not current.hide_prompt
+      and current.prompt ~= ''
+      and vim.trim(current.prompt):gsub(':$', '')
+    or nil
+  local title = view_position(view) ~= 'mini'
+      and (prompt_title or format.title or view.title)
+    or nil
   win_config.title = title and (' ' .. title .. ' ') or ''
   if title then
     win_config.title_pos = 'center'
@@ -306,7 +310,7 @@ local function redraw_cmdline()
   local lines
   local prompt = current.hide_prompt and '' or current.prompt
   local icon = prompt ~= '' and '' or (format.icon or view.icon or '')
-  local prefix = prompt ~= '' and prompt or current.firstc
+  local prefix = prompt ~= '' and '' or current.firstc
   local hidden = 0
   if context == 'lua' then
     local original = input_lines[1]
@@ -473,7 +477,11 @@ local function open_cmdline()
     focusable = false,
     zindex = 200,
   }
-  local title = format.title or view.title
+  local title = not current.hide_prompt
+      and current.prompt ~= ''
+      and vim.trim(current.prompt):gsub(':$', '')
+    or format.title
+    or view.title
   win_opts.title = title and (' ' .. title .. ' ') or ''
   if title then
     win_opts.title_pos = 'center'
@@ -587,7 +595,7 @@ function M.handle(event, ...)
     current.active = true
     command_block = {}
     current.chunks, current.pos, current.firstc = chunks, args[2], firstc
-    current.prompt, current.indent, current.level = prompt, args[5], level
+    current.prompt, current.indent, current.level = prompt or '', args[5], level
     current.hide_prompt, hide_next_prompt = hide_next_prompt, false
     cmdline_states[level] = current
     local placement = view_position(active_view())

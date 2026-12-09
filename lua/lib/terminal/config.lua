@@ -8,6 +8,7 @@ local defaults = {
     wo = {
       winhighlight = 'Normal:NormalFloat,NormalNC:NormalFloat,FloatBorder:FloatBorder,FloatTitle:FloatTitle',
     },
+    backdrop = false,
   },
 }
 
