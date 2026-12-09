@@ -1,0 +1,38 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - errcheck
+    - ineffassign
+    - unused
+    - revive
+    - gocritic
+    - gosec
+    - gocyclo
+    - dupl
+    - unparam
+
+  settings:
+    staticcheck:
+      checks:
+        - all
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+        - ifElseChain
+      disabled-checks:
+
+    gocyclo:
+      min-complexity: 15
+
+    dupl:
+      threshold: 100
+
+    revive:
+      severity: warning

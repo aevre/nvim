@@ -3,6 +3,15 @@
 return {
   'mfussenegger/nvim-lint',
   event = 'BufEdit',
+  keys = {
+    {
+      '<leader>cg',
+      function()
+        require('toolchain.lint').add_config()
+      end,
+      desc = 'Add Lint Config',
+    },
+  },
   opts = {
     events = {
       'BufReadPost',

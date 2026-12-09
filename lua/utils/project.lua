@@ -5,6 +5,7 @@ local M = {}
 local PROJECT_ROOT_MARKERS = {
   '.git',
   'go.mod',
+  'go.work',
   'package.json',
   'pyproject.toml',
   'Cargo.toml',
@@ -42,6 +43,13 @@ local function detect_root_from_files(files, buf)
   return vim.fs.dirname(buf_name)
 end
 
+---Find the nearest project marker from the current buffer without requiring LSP.
+---@param buf? integer Buffer number, defaults to the current buffer.
+---@return string root
+function M.get_marker_root(buf)
+  return detect_root_from_files(PROJECT_ROOT_MARKERS, buf)
+end
+
 ---@class GetProjectRootOpts
 ---@field buf? integer 缓冲区编号，默认为当前缓冲区
 
@@ -72,7 +80,7 @@ M.get_project_root = function(opts)
 
   -- 如果没有 LSP 根目录，从文件检测
   if not root then
-    root = detect_root_from_files(PROJECT_ROOT_MARKERS, buf)
+    root = M.get_marker_root(buf)
   end
 
   root = require('utils.fs').normalize_path(root --[[@as string]])
