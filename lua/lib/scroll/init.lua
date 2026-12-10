@@ -31,9 +31,6 @@ M.enabled = false
 local uv = vim.uv
 local debug_timer = uv.new_timer()
 local stats = {
-  targets = 0,
-  animating = 0,
-  reset = 0,
   skipped = 0,
   scrolls = 0,
   mousescroll = 0,
@@ -155,7 +152,14 @@ function M.enable()
       for win, changes in pairs(vim.v.event) do
         ---@diagnostic disable-next-line: assign-type-mismatch
         win = tonumber(win)
-        if win and changes.topline ~= 0 then
+        if
+          win
+          and (
+            changes.topline ~= 0
+            or changes.topfill ~= 0
+            or changes.skipcol ~= 0
+          )
+        then
           M.check(win)
         end
       end
@@ -186,27 +190,33 @@ end
 ---@param to lib.scroll.View
 ---@return integer
 local function scroll_lines(win, from, to)
-  if from.topline == to.topline then
-    return math.abs(from.topfill - to.topfill)
-  end
   if to.topline < from.topline then
     from, to = to, from
   end
-  local start_row, end_row, offset = from.topline - 1, to.topline - 1, 0
-  if from.topfill > 0 then
-    start_row = start_row + 1
-    offset = from.topfill + 1
+  local start_row, end_row = from.topline - 1, to.topline - 1
+  local height
+  if start_row == end_row then
+    height = vim.api.nvim_win_text_height(win, {
+      start_row = start_row,
+      start_vcol = math.min(from.skipcol, to.skipcol),
+      end_row = end_row,
+      end_vcol = math.max(from.skipcol, to.skipcol),
+    }).all
+    if from.skipcol == to.skipcol then
+      height = 0
+    end
+  else
+    height = vim.api.nvim_win_text_height(win, {
+      start_row = start_row,
+      start_vcol = from.skipcol,
+      end_row = end_row,
+      end_vcol = 0,
+    }).all
   end
-  if to.topfill > 0 then
-    offset = offset - to.topfill
-  end
-  if not vim.api.nvim_win_text_height then
-    return end_row - start_row + offset
-  end
-  return vim.api.nvim_win_text_height(
-    win,
-    { start_row = start_row, end_row = end_row }
-  ).all + offset - 1
+  return math.max(
+    0,
+    height + from.topfill - to.topfill - (to.skipcol > 0 and 1 or 0)
+  )
 end
 
 ---@param win integer
@@ -228,14 +238,18 @@ function M.check(win)
     stats.mousescroll = stats.mousescroll + 1
     current.current = vim.deepcopy(current.view)
     return
-  elseif math.abs(current.view.topline - current.current.topline) <= 1 then
+  end
+  local scrolls = scroll_lines(win, current.current, current.view)
+  if scrolls == 0 then
+    return
+  elseif scrolls == 1 then
+    current:stop()
     stats.skipped = stats.skipped + 1
     current.current = vim.deepcopy(current.view)
     return
   end
 
   stats.scrolls = stats.scrolls + 1
-  stats.targets = stats.targets + 1
   current.target = vim.deepcopy(current.view)
   current:stop()
   current:wo({ virtualedit = 'all', scrolloff = 0 })
@@ -254,7 +268,6 @@ function M.check(win)
       buf = current.buf,
     }) --[[@as animate.Opts]]
 
-  local scrolls = 0
   local col_from, col_to = 0, 0
   local move_from, move_to = 0, 0
   vim.api.nvim_win_call(current.win, function()
@@ -263,7 +276,6 @@ function M.check(win)
     vim.fn.winrestview(current.current)
     move_from = vim.fn.winline()
     current:update()
-    scrolls = scroll_lines(current.win, current.current, current.target)
     col_from = vim.fn.virtcol({ current.current.lnum, current.current.col }) --[[@as integer]]
     col_to = vim.fn.virtcol({ current.target.lnum, current.target.col }) --[[@as integer]]
   end)
@@ -271,7 +283,13 @@ function M.check(win)
   local down = current.target.topline > current.current.topline
     or (
       current.target.topline == current.current.topline
-      and current.target.topfill < current.current.topfill
+      and (
+        current.target.topfill < current.current.topfill
+        or (
+          current.target.topfill == current.current.topfill
+          and current.target.skipcol > current.current.skipcol
+        )
+      )
     )
   local scrolled = 0
   current.animation = Animate(0, scrolls, function(value, ctx)
@@ -324,15 +342,19 @@ function M.debug()
     return debug_timer:stop()
   end
   local last = {}
-  debug_timer:start(50, 50, function()
-    local data = vim.tbl_extend('force', { stats = stats }, state.all())
-    for key, value in pairs(data) do
-      if not vim.deep_equal(last[key], value) then
-        vim.notify(vim.inspect(value))
+  debug_timer:start(
+    50,
+    50,
+    vim.schedule_wrap(function()
+      local data = vim.tbl_extend('force', { stats = stats }, state.all())
+      for key, value in pairs(data) do
+        if not vim.deep_equal(last[key], value) then
+          vim.notify(vim.inspect(value))
+        end
       end
-    end
-    last = vim.deepcopy(data)
-  end)
+      last = vim.deepcopy(data)
+    end)
+  )
 end
 
 return M
