@@ -10,6 +10,9 @@
     "enable": true,
     "postfix": "@"
   },
+  "codeAction": {
+    "insertSpace": true
+  },
   "diagnostics": {
     "diagnosticInterval": 500,
     "disable": ["duplicate-type", "missing-fields"],
@@ -19,14 +22,27 @@
     "globalsRegex": [],
     "severity": {}
   },
+  "workspace": {
+    "enableReindex": false,
+    "encoding": "utf-8",
+    "ignoreDir": [],
+    "ignoreGlobs": [],
+    "library": [],
+    "moduleMap": [],
+    "packages": [],
+    "preloadFileSize": 0,
+    "reindexDuration": 5000,
+    "workspaceRoots": ["./lua"]
+  },
   "runtime": {
     "version": "LuaJIT",
     "extensions": [".lua"],
-    "requirePattern": ["lua/?.lua", "lua/?/init.lua"]
-  },
-  "workspace": {
-    "library": ["$VIMRUNTIME", "$HOME/.local/share/nvim/lazy"],
-    "ignoreGlobs": ["**/*_spec.lua"]
+    "requirePattern": [
+      "?.lua",
+      "?/init.lua",
+      "lua/?.lua",
+      "lua/?/init.lua"
+    ]
   },
   "strict": {
     "arrayIndex": true,
