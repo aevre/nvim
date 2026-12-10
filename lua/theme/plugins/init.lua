@@ -148,6 +148,12 @@ M.plugins = {
     repos = { 'aevre/terminal.nvim' },
   },
   {
+    id = 'render-markdown.nvim',
+    adapter = 'render-markdown',
+    modules = { 'render-markdown' },
+    repos = { 'MeanderingProgrammer/render-markdown.nvim' },
+  },
+  {
     id = 'nvim-treesitter-context',
     adapter = 'treesitter-context',
     modules = { 'treesitter-context' },
