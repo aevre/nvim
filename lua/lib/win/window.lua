@@ -29,7 +29,6 @@ function M._on(self, event, opts)
 
   for k, v in pairs(opts) do
     if not vim.tbl_contains(skip, k) then
-      ---@diagnostic disable-next-line: assign-type-mismatch
       event_opts[k] = v
     end
   end
@@ -37,10 +36,8 @@ function M._on(self, event, opts)
   event_opts.group = event_opts.group or self.augroup
   event_opts.callback = function(ev)
     table.insert(event_stack, ev.event)
-    ---@diagnostic disable-next-line: param-type-mismatch
     local ok, err = pcall(opts.callback, self, ev)
     table.remove(event_stack)
-    ---@diagnostic disable-next-line: return-type-mismatch
     return not ok and error(err) or err
   end
   if not event_opts.pattern and not event_opts.buffer then
@@ -50,7 +47,7 @@ function M._on(self, event, opts)
       event_opts.buffer = self.buf
     end
   end
-  ---@diagnostic disable-next-line: param-type-mismatch
+
   vim.api.nvim_create_autocmd(event, event_opts)
 end
 
@@ -135,7 +132,6 @@ end
 ---@param opts? { buf: boolean }
 ---@param self lib.win
 function M.close(self, opts)
-  ---@diagnostic disable-next-line: assign-type-mismatch
   opts = opts or {}
   local wipe = opts.buf ~= false and self.buf == self.scratch_buf
 
@@ -159,7 +155,6 @@ function M.close(self, opts)
           errors[#errors + 1] = err
         end
       else
-        ---@diagnostic disable-next-line: assign-type-mismatch
         errors[#errors + 1] = err
       end
     end
