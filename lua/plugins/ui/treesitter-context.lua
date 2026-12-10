@@ -4,7 +4,7 @@ return {
   event = 'BufEdit',
   enabled = false,
 
-  ---@type TSContext.Config
+  -- @type TSContext.Config
   opts = {
     enable = true,
     multiwindow = false, -- Enable multiwindow support.
