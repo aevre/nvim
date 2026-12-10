@@ -7,6 +7,7 @@
 
 ---@class lib.input.Opts: lib.input.Config
 ---@field prompt? string Prompt displayed in the title.
+---@field scope? 'cursor'|'line'|'buffer'|'window'|'tabpage'|'editor'|'project' Input presentation scope.
 ---@field default? string Initial input text.
 ---@field completion? string Completion type accepted by `getcompletion()`.
 ---@field highlight? fun(text: string): lib.input.Highlight[]

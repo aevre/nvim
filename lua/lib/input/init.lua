@@ -20,6 +20,20 @@ function M.input(opts, on_confirm)
   opts = config.get(opts)
   local parent = vim.api.nvim_get_current_win()
   local mode = vim.fn.mode()
+  local scope_config = {}
+  if opts.scope == 'cursor' then
+    scope_config = { relative = 'cursor', row = 1, col = 0 }
+  elseif opts.scope == 'line' then
+    scope_config = {
+      relative = 'win',
+      win = parent,
+      bufpos = { vim.api.nvim_win_get_cursor(parent)[1] - 1, 0 },
+      row = 1,
+      col = 0,
+    }
+  elseif opts.scope == 'window' or opts.scope == 'buffer' then
+    scope_config = { relative = 'win', win = parent, row = 1, col = 0 }
+  end
   local window = Win.new(Win.resolve(opts.win, {
     show = false,
     enter = true,
@@ -28,7 +42,7 @@ function M.input(opts, on_confirm)
       (vim.api.nvim_win_get_config(parent).zindex or 50) + 1,
       opts.win.zindex or 50
     ),
-  }))
+  }, scope_config))
   local finished = false
   local function finish(value)
     if finished then
