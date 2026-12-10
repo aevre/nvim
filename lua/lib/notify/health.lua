@@ -19,14 +19,14 @@ end
 
 function M.check()
   start('notify.nvim')
-  if vim.fn.has('nvim-0.10') == 1 then
-    ok('Neovim 0.10+ is available')
+  if vim.fn.has('nvim-0.13') == 1 then
+    ok('Neovim 0.13+ is available')
   else
-    error('Neovim 0.10+ is required')
+    error('Neovim 0.13+ is required')
   end
 
-  module('win')
-  module('animate')
+  module('lib.win')
+  module('lib.animate')
   module('fzf-lua', true)
   module('telescope', true)
 end
