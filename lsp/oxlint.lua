@@ -81,7 +81,7 @@ return {
       client:exec_cmd({
         title = 'Apply Oxlint automatic fixes',
         command = 'oxc.fixAll',
-        arguments = { { uri = vim.uri_from_bufnr(bufnr) } },
+        arguments = { { uri = vim.uri.from_bufnr(bufnr) } },
       })
     end, {})
   end,
