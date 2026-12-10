@@ -29,7 +29,7 @@ end
 
 M.add('float', {
   position = 'float',
-  backdrop = 60,
+  backdrop = false,
   height = 0.9,
   width = 0.9,
   zindex = 50,

@@ -3,7 +3,7 @@ local M = {}
 ---@type table<integer, lib.scroll.State>
 local states = {}
 ---@type fun(buf: integer): boolean
-local is_enabled = function(_buf)
+local is_enabled = function(_)
   return false
 end
 ---@type fun(): boolean

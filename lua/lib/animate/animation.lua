@@ -19,7 +19,7 @@ function Animation.new(opts)
   local self = setmetatable({}, Animation)
   self.id = id
   self.opts =
-    vim.tbl_deep_extend('force', config.get(), vim.deepcopy(opts or {})) --[[@as animate.Opts]]
+    vim.tbl_deep_extend('force', config.get(), vim.deepcopy(opts or {}))
   local easing = self.opts.easing or 'linear'
   if type(easing) == 'string' then
     easing = easings[easing] or easings.linear

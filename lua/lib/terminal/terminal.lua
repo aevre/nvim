@@ -75,7 +75,7 @@ function M.open(cmd, opts)
     end
   end
 
-  local terminal = Win(opts.win) --[[@as terminal]]
+  local terminal = Win(opts.win) --[[@as lib.terminal]]
   local tid = registry.id(cmd, opts)
   registry.set(tid, terminal)
 
