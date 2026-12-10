@@ -4,7 +4,7 @@
 
 面向日常开发的个人 Neovim 配置，以 lazy.nvim 管理插件，使用 Neovim 原生 LSP、blink.cmp 补全、Conform 格式化、nvim-lint 检查和 nvim-treesitter。语言与工具关系集中在 `lua/toolchain/`，主题由本地 `lua/theme/` 实现。
 
-运行环境为 **Neovim 0.12.5**。配置使用 `vim.lsp.get_configs()`、`vim.lsp.codelens.enable()`、`vim.pack.update()` 等新接口，建议使用 Neovim 0.12，不承诺旧版本兼容。
+运行环境为 **Neovim 0.13**。配置使用较新的 Neovim 内置接口，包括 `vim.lsp.get_configs()` 和 `vim.pack.update()`，不承诺旧版本兼容。
 
 - [快捷键参考](docs/keymaps.zh-CN.md)
 - [功能、依赖与排错](docs/configuration.zh-CN.md)
@@ -27,7 +27,7 @@ nvim
 
 | 依赖                                   | 用途                                                                |
 | -------------------------------------- | ------------------------------------------------------------------- |
-| Neovim 0.12、Git                       | 编辑器、插件安装、Git 功能                                          |
+| Neovim 0.13、Git                      | 编辑器、插件安装、Git 功能                                          |
 | `zsh`；Windows 为 `nu`                 | 配置明确选择的 Shell，不直接沿用 `$SHELL`                           |
 | `rg`、`fzf`                            | 文本搜索、选择器和 ripgrep 补全源                                   |
 | C 编译工具链、`tree-sitter` CLI        | Treesitter parser 构建；CLI 在 Mason 额外安装清单中                 |

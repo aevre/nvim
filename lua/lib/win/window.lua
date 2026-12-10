@@ -54,19 +54,11 @@ end
 local SCROLL_UP = vim.api.nvim_replace_termcodes('<c-y>', true, true, true)
 local SCROLL_DOWN = vim.api.nvim_replace_termcodes('<c-e>', true, true, true)
 
-local split_commands = {
-  editor = {
-    top = 'topleft',
-    right = 'vertical botright',
-    bottom = 'botright',
-    left = 'vertical topleft',
-  },
-  win = {
-    top = 'aboveleft',
-    right = 'vertical rightbelow',
-    bottom = 'belowright',
-    left = 'vertical leftabove',
-  },
+local split_directions = {
+  top = 'above',
+  right = 'right',
+  bottom = 'below',
+  left = 'left',
 }
 
 ---@param self lib.win
@@ -194,12 +186,6 @@ function M.close(self, opts)
       return
     end
 
-    -- command window is open
-    if err:find('E11') then
-      vim.defer_fn(try_close, 200)
-      return
-    end
-
     -- text lock
     if err:find('E565') and retries < 20 then
       retries = retries + 1
@@ -315,24 +301,12 @@ function M.open_win(self)
         end
       end
     end
-    ---@diagnostic disable-next-line: need-check-nil
-    local cmd = split_commands[relative][position]
-    local size = vertical and opts.width or opts.height
-    local resize = ('%sresize %s'):format(vertical and 'vertical ' or '', size)
-    vim.api.nvim_win_call(parent, function()
-      vim.cmd(
-        'silent noswapfile '
-          .. cmd
-          .. ' sbuffer '
-          .. self.buf
-          .. ' | '
-          .. resize
-      )
-      self.win = vim.api.nvim_get_current_win()
-    end)
-    if enter then
-      vim.api.nvim_set_current_win(self.win)
-    end
+    self.win = vim.api.nvim_open_win(self.buf, enter, {
+      split = split_directions[position],
+      win = relative == 'editor' and -1 or parent,
+      width = vertical and opts.width or nil,
+      height = not vertical and opts.height or nil,
+    })
     vim.schedule(function()
       self:equalize()
     end)
