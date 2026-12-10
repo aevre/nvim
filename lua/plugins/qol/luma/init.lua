@@ -28,7 +28,7 @@ return {
     models = {
       openrouter = {
         backend = 'openai',
-        model = 'particle-ai/particle-1:free',
+        model = 'recursive/flint-v1.1:free',
         url = 'https://openrouter.ai/api/v1/chat/completions',
         api_key = 'OPENROUTER_TOKEN',
       },
