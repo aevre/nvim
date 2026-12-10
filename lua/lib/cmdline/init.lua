@@ -60,8 +60,8 @@ function M.setup(opts)
     return M.disable()
   end
   highlights.setup(config)
-  if vim.fn.has('nvim-0.12') == 0 then
-    vim.notify('cmdline.nvim requires Neovim 0.12', vim.log.levels.WARN)
+  if vim.fn.has('nvim-0.13') == 0 then
+    vim.notify('lib.cmdline requires Neovim 0.13', vim.log.levels.WARN)
     return M
   end
   ns = ns or vim.api.nvim_create_namespace('cmdline.nvim')
