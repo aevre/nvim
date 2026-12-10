@@ -8,6 +8,7 @@ vim.api.nvim_create_autocmd({ 'FileType' }, {
 
 vim.api.nvim_create_autocmd('FileType', {
   callback = function()
+    ---@diagnostic disable-next-line: param-type-mismatch
     vim.opt_local.formatoptions:remove({ 'c', 'r', 'o' })
   end,
 })
@@ -133,11 +134,9 @@ vim.api.nvim_create_autocmd({ 'BufRead', 'BufNewFile' }, {
 vim.api.nvim_create_autocmd('User', {
   pattern = 'BlinkCmpMenuOpen',
   callback = function()
-    ---@diagnostic disable-next-line: undefined-field
     local formatoptions = vim.opt.formatoptions:get()
-    if formatoptions.t then
+    if formatoptions and formatoptions.t then
       vim.b.restore_formatoptions_t = true
-      ---@diagnostic disable-next-line: undefined-field
       vim.opt.formatoptions:remove('t')
     end
   end,
@@ -147,7 +146,6 @@ vim.api.nvim_create_autocmd('User', {
   pattern = 'BlinkCmpMenuClose',
   callback = function()
     if vim.b.restore_formatoptions_t then
-      ---@diagnostic disable-next-line: undefined-field
       vim.opt.formatoptions:append('t')
       vim.b.restore_formatoptions_t = nil
     end
