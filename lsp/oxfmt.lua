@@ -24,7 +24,6 @@ return {
       end
     end
 
-    ---@diagnostic disable-next-line: redundant-parameter
     return vim.lsp.rpc.start({ cmd, '--lsp' }, dispatchers)
   end,
   filetypes = {

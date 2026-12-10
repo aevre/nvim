@@ -14,7 +14,6 @@
 -- https://clangd.llvm.org/extensions.html#switch-between-sourceheader
 local function switch_source_header(bufnr, client)
   local method_name = 'textDocument/switchSourceHeader'
-  ---@diagnostic disable-next-line:param-type-mismatch
   if not client or not client:supports_method(method_name) then
     return vim.notify(
       ('method %s is not supported by any servers active on the current buffer'):format(
@@ -23,7 +22,6 @@ local function switch_source_header(bufnr, client)
     )
   end
   local params = vim.lsp.util.make_text_document_params(bufnr)
-  ---@diagnostic disable-next-line:param-type-mismatch
   client:request(method_name, params, function(err, result)
     if err then
       error(tostring(err))
@@ -38,13 +36,11 @@ end
 
 local function symbol_info(bufnr, client)
   local method_name = 'textDocument/symbolInfo'
-  ---@diagnostic disable-next-line:param-type-mismatch
   if not client or not client:supports_method(method_name) then
     return vim.notify('Clangd client not found', vim.log.levels.ERROR)
   end
   local win = vim.api.nvim_get_current_win()
   local params = vim.lsp.util.make_position_params(win, client.offset_encoding)
-  ---@diagnostic disable-next-line:param-type-mismatch
   client:request(method_name, params, function(err, res)
     if err or #res == 0 then
       -- Clangd always returns an error, there is no reason to parse it
