@@ -11,7 +11,6 @@ return {
       end
     end
 
-    ---@diagnostic disable-next-line: redundant-parameter
     return vim.lsp.rpc.start({ cmd, '--stdio' }, dispatchers)
   end,
   filetypes = { 'vue' },

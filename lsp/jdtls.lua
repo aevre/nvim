@@ -49,7 +49,7 @@ return {
     local cmd = { 'jdtls', '-configuration', config_dir }
     vim.list_extend(cmd, jvm_args())
     vim.list_extend(cmd, { '-data', data_dir })
-    ---@diagnostic disable-next-line: redundant-parameter
+
     return vim.lsp.rpc.start(cmd, dispatchers)
   end,
   filetypes = { 'java' },

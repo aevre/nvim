@@ -72,7 +72,6 @@ return {
   cmd = function(dispatchers, config)
     local cmd = resolve_cmd(config and config.root_dir)
 
-    ---@diagnostic disable-next-line: redundant-parameter
     return vim.lsp.rpc.start(cmd, dispatchers)
   end,
 
