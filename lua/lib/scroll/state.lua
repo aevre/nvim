@@ -52,7 +52,6 @@ function M.get(win)
     }, State)
   end
 
-  ret.scrolloff = ret._wo.scrolloff or vim.wo[win].scrolloff
   ret.view = view
   states[win] = ret
   return ret
