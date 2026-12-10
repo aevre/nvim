@@ -17,12 +17,19 @@ function M.input(opts, on_confirm)
   if cancel_active then
     cancel_active()
   end
+  local custom_win = opts and opts.win
   opts = config.get(opts)
   local parent = vim.api.nvim_get_current_win()
   local mode = vim.fn.mode()
   local scope_config = {}
   if opts.scope == 'cursor' then
-    scope_config = { relative = 'cursor', row = 1, col = 0 }
+    local cursor = vim.api.nvim_win_get_cursor(parent)
+    local screen = vim.fn.screenpos(parent, cursor[1], cursor[2] + 1)
+    scope_config = {
+      relative = 'editor',
+      row = screen.row,
+      col = math.max(0, screen.curscol - 2),
+    }
   elseif opts.scope == 'line' then
     scope_config = {
       relative = 'win',
@@ -42,7 +49,17 @@ function M.input(opts, on_confirm)
       (vim.api.nvim_win_get_config(parent).zindex or 50) + 1,
       opts.win.zindex or 50
     ),
-  }, scope_config))
+  }, scope_config, custom_win))
+  if
+    opts.scope == 'cursor'
+    and window.opts.relative == 'editor'
+    and not (custom_win and custom_win.row ~= nil)
+  then
+    local height = window:size().height
+    if window.opts.row >= height + 1 then
+      window.opts.row = window.opts.row - height - 1
+    end
+  end
   local finished = false
   local function finish(value)
     if finished then
