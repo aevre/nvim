@@ -367,7 +367,7 @@ function M.handle(event, ...)
     if kind == 'search_cmd' then
       return
     end
-    if kind == 'completion' then
+    if kind == 'progress' and id == 'nvim.completion' then
       return true
     end
     if kind == 'shell_cmd' then
