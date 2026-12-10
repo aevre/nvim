@@ -13,6 +13,7 @@ local win_opts = {
   'footer_pos',
   'height',
   'hide',
+  'mouse',
   'noautocmd',
   'relative',
   'row',
@@ -74,10 +75,6 @@ function M.win_opts(self)
   opts.height, opts.width = dim.height, dim.width
   opts.row, opts.col = dim.row, dim.col
 
-  if vim.fn.has('nvim-0.10') == 0 then
-    opts.footer, opts.footer_pos = nil, nil
-  end
-
   if border then
     opts.title_pos = opts.title and (opts.title_pos or 'center') or nil
     opts.footer_pos = opts.footer and (opts.footer_pos or 'center') or nil
@@ -122,11 +119,9 @@ function M.border(self)
   end
 
   if self.opts.border == true then
-    local border ---@type string|string[]|nil
-    pcall(function()
-      border = vim.o.winborder
-      border = border:find(',') and vim.split(border, ',') or border
-    end)
+    local border ---@type string|string[]
+    border = vim.o.winborder
+    border = border:find(',') and vim.split(border, ',') or border
     return M.is_border(border) and border or 'rounded'
   end
   return self.opts.border --[[@as string|(string|{[1]: string, [2]: string})[] ]]
@@ -179,12 +174,15 @@ function M.border_text_width(self)
     local str = self.opts[t] or {}
     str = type(str) == 'string' and { str } or str
     ---@cast str (string|string[])[]
-    ret = math.max(ret, #table.concat(
-      vim.tbl_map(function(s)
-        return type(s) == 'string' and s or s[1]
-      end, str),
-      ''
-    ))
+    ret = math.max(
+      ret,
+      vim.api.nvim_strwidth(table.concat(
+        vim.tbl_map(function(s)
+          return type(s) == 'string' and s or s[1]
+        end, str),
+        ''
+      ))
+    )
   end
   return ret
 end
@@ -315,11 +313,11 @@ function M.equalize(self)
   ---@diagnostic disable-next-line: need-check-nil
   local size = math.floor(parent_size / #all)
   for _, win in ipairs(all) do
-    vim.api.nvim_win_call(win, function()
-      vim.cmd(
-        ('%s resize %s'):format(vertical and 'horizontal' or 'vertical', size)
-      )
-    end)
+    vim.api.nvim_win_resize(
+      win,
+      vertical and size or -1,
+      vertical and -1 or size
+    )
   end
 end
 

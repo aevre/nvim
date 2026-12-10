@@ -4,7 +4,7 @@
 
 A personal Neovim configuration for everyday development, using lazy.nvim for plugins, native Neovim LSP, blink.cmp for completion, Conform for formatting, nvim-lint for linting, and nvim-treesitter. Language and tool definitions live in `lua/toolchain/`; the theme is implemented locally in `lua/theme/`.
 
-The configuration runs on **Neovim 0.12.5**. The configuration uses newer APIs such as `vim.lsp.get_configs()`, `vim.lsp.codelens.enable()`, and `vim.pack.update()`. Neovim 0.12 is recommended; compatibility with older versions is not guaranteed.
+The configuration runs on **Neovim 0.13**. It uses newer built-in APIs such as `vim.lsp.get_configs()` and `vim.pack.update()`; compatibility with older versions is not guaranteed.
 
 - [Keymap reference](docs/keymaps.md)
 - [Features, dependencies, and troubleshooting](docs/configuration.md)
@@ -27,7 +27,7 @@ Basic requirements:
 
 | Dependency                                | Purpose                                                                                         |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Neovim 0.12, Git                          | Editor, plugin installation, and Git features                                                   |
+| Neovim 0.13, Git                         | Editor, plugin installation, and Git features                                                   |
 | `zsh`; `nu` on Windows                    | The explicitly configured shell; `$SHELL` is not used directly                                  |
 | `rg`, `fzf`                               | Text search, pickers, and ripgrep completion source                                             |
 | C toolchain, `tree-sitter` CLI            | Building Treesitter parsers; the CLI is in Mason's extra package list                           |
