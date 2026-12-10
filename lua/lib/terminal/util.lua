@@ -53,10 +53,11 @@ function M.colorize()
   end
   vim.api.nvim_buf_set_lines(buf, 0, -1, false, {})
 
-  vim.api.nvim_chan_send(
-    vim.api.nvim_open_term(buf, {}),
-    table.concat(lines, '\r\n')
-  )
+  if #lines > 0 then
+    local chan = vim.api.nvim_open_term(buf, {})
+    vim.api.nvim_chan_send(chan, table.concat(lines, '\r\n'))
+    vim.fn.chanclose(chan)
+  end
   vim.keymap.set('n', 'q', '<cmd>q<cr>', { silent = true, buffer = buf })
   vim.api.nvim_create_autocmd('TextChanged', {
     buffer = buf,
