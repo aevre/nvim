@@ -16,14 +16,14 @@ end
 
 function M.check()
   start('lazygit.nvim')
-  if vim.fn.has('nvim-0.10') == 1 then
-    ok('Neovim 0.10+ is available')
+  if vim.fn.has('nvim-0.13') == 1 then
+    ok('Neovim 0.13+ is available')
   else
-    error('Neovim 0.10+ is required')
+    error('Neovim 0.13+ is required')
   end
 
-  module('terminal')
-  module('win')
+  module('lib.terminal')
+  module('lib.win')
 
   if vim.fn.executable('lazygit') == 1 then
     ok('`lazygit` is available')

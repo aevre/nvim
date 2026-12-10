@@ -17,6 +17,7 @@ M.meta = {
 }
 
 local dirty = true
+local last_theme
 
 vim.api.nvim_create_autocmd({ 'ColorScheme', 'User' }, {
   pattern = { '*', 'ThemeApply' },
@@ -35,6 +36,11 @@ end
 ---@param opts lib.lazygit.Config
 local function update(opts)
   theme.write(opts)
+  last_theme = {
+    theme_path = opts.theme_path,
+    theme = opts.theme,
+    config = opts.config,
+  }
   dirty = false
 end
 
@@ -47,7 +53,14 @@ function M.open(opts)
   vim.list_extend(cmd, args)
 
   if resolved.configure then
-    if dirty then
+    if
+      dirty
+      or not vim.deep_equal(last_theme, {
+        theme_path = resolved.theme_path,
+        theme = resolved.theme,
+        config = resolved.config,
+      })
+    then
       update(resolved)
     end
     env.setup(resolved)
@@ -67,7 +80,14 @@ end
 ---@param opts? lib.lazygit.Config
 ---@return lib.terminal?
 function M.log_file(opts)
-  local file = vim.trim(vim.api.nvim_buf_get_name(0))
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == '' then
+    vim.notify(
+      'Cannot show LazyGit file log for an unnamed buffer',
+      vim.log.levels.WARN
+    )
+    return nil
+  end
   local resolved = vim.deepcopy(opts or {})
   resolved.args = vim.list_extend(resolved.args or {}, { '-f', file })
   resolved.cwd = vim.fn.fnamemodify(file, ':h')
