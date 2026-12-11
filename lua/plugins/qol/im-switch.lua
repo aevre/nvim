@@ -28,6 +28,7 @@ end
 ---@type LazyPluginSpec
 local im_switch = {
   'keaising/im-select.nvim',
+  enabled = false,
   event = 'InsertEnter',
   config = function()
     local default_im_cmd = find_im_command()
