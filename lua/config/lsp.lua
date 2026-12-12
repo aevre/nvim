@@ -101,6 +101,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
       })
     end
 
+    if client:supports_method('workspace/diagnostic', bufnr) then
+      vim.lsp.buf.workspace_diagnostics({ client_id = client.id })
+    end
+
     Utils.keymap({
       '<leader>cA',
       Utils.lsp.action.source,
