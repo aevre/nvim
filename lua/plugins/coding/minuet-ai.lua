@@ -25,13 +25,24 @@ return {
         },
         openai_fim_compatible = {
           api_key = 'TERM',
-          end_point = 'http://127.0.0.1:11434/v1/completions',
-          model = 'codegemma:2b-code',
-          name = 'Ollama',
+          end_point = 'http://127.0.0.1:12312/v1/completions',
+          model = 'bartowski/codegemma-2b-GGUF:Q6_K',
+          name = 'llama.cpp',
           stream = false,
           optional = {
             max_tokens = 128,
             top_p = 0.9,
+            stop = { '<|file_separator|>', '<|fim_suffix|>' },
+          },
+          template = {
+            prompt = function(before, after)
+              return '<|fim_prefix|>'
+                .. before
+                .. '<|fim_suffix|>'
+                .. after
+                .. '<|fim_middle|>'
+            end,
+            suffix = false,
           },
         },
       },
@@ -43,25 +54,12 @@ return {
           debounce = 800,
           request_timeout = 15,
         },
-        ollama = {
+        llama_cpp = {
           provider = 'openai_fim_compatible',
           context_window = 512,
           throttle = 500,
           debounce = 200,
           request_timeout = 15,
-          provider_options = {
-            openai_fim_compatible = {
-              api_key = 'TERM',
-              end_point = 'http://127.0.0.1:11434/v1/completions',
-              model = 'codegemma:2b-code',
-              name = 'Ollama',
-              stream = false,
-              optional = {
-                max_tokens = 128,
-                top_p = 0.9,
-              },
-            },
-          },
         },
       },
       blink = {
@@ -92,7 +90,7 @@ return {
       opts.mapping = opts.mapping or {}
       for key, preset in pairs({
         ['<A-y>'] = 'openrouter',
-        ['<A-o>'] = 'ollama',
+        ['<A-o>'] = 'llama_cpp',
       }) do
         opts.mapping[key] = cmp.mapping(function()
           require('minuet').change_preset(preset)
@@ -124,7 +122,7 @@ return {
         },
         ['<A-o>'] = {
           function(cmp)
-            require('minuet').change_preset('ollama')
+            require('minuet').change_preset('llama_cpp')
             return cmp.show({ providers = { 'minuet' } })
           end,
         },
