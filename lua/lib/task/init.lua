@@ -51,10 +51,8 @@ function M.register_action(name, handler, opts)
   inputs[name] = input
 end
 
-local function collect(done, name)
-  local cwd, dir, buf = config.context()
+local function collect(done, name, ctx, dir)
   local tasks = vim.tbl_extend('force', {}, personal)
-  local ctx = { cwd = cwd, bufnr = buf }
   if not dir or (name and tasks[name]) then
     done(tasks, ctx)
     return
@@ -104,13 +102,119 @@ end
 --- Run a task by name.
 ---@param name string
 function M.run(name)
+  local cwd, dir, buf = config.context()
   collect(function(tasks, ctx)
     run(tasks, ctx, name)
-  end, name)
+  end, name, { cwd = cwd, bufnr = buf }, dir)
+end
+
+local restarting = {} ---@type table<string, boolean?>
+
+--- Restart a task in its original project, or select a task from job history.
+---@param previous? lib.task.Run|lib.task.Job
+---@param done? fun(run: lib.task.Run)
+function M.rerun(previous, done)
+  local jobs = require('lib.task.jobs')
+  if not previous then
+    local cwd = config.context()
+    local history = jobs.history()
+    for _, job in ipairs(history) do
+      if job.id > 0 and job.id == vim.bo.channel then
+        cwd = job.cwd
+        break
+      end
+    end
+    local entries = vim.tbl_filter(function(job)
+      return job.cwd == cwd
+    end, history)
+    if #entries == 0 then
+      vim.notify('No tasks to rerun in this project', vim.log.levels.INFO)
+      return
+    end
+    local active = {}
+    for _, job in ipairs(jobs.list()) do
+      if job.cwd == cwd then
+        active[job.name] = true
+      end
+    end
+    vim.ui.select(entries, {
+      prompt = 'Rerun task:',
+      kind = 'task_rerun',
+      format_item = function(job)
+        return active[job.name] and job.name .. ' [Running]' or job.name
+      end,
+    }, function(job)
+      if job then
+        M.rerun(job)
+      end
+    end)
+    return
+  end
+
+  local ctx = previous.ctx
+  collect(function(tasks, context)
+    if not tasks[ctx.name] then
+      run(tasks, context, ctx.name)
+      return
+    end
+    local key = vim.inspect({ ctx.cwd, ctx.name })
+    if restarting[key] then
+      return
+    end
+    local ids = {}
+    for _, job in ipairs(jobs.list()) do
+      if job.cwd == ctx.cwd and job.name == ctx.name then
+        ids[#ids + 1] = job.id
+        if not jobs.stop(job.id) and vim.fn.jobwait({ job.id }, 0)[1] == -1 then
+          vim.notify('Could not stop task: ' .. ctx.name, vim.log.levels.ERROR)
+          return
+        end
+      end
+    end
+
+    local function launch()
+      restarting[key] = nil
+      local runner = require('lib.task.runner')
+      local before = runner.list()[1]
+      run(tasks, context, ctx.name)
+      local latest = runner.list()[1]
+      if
+        done
+        and latest
+        and latest ~= before
+        and latest.ctx.cwd == ctx.cwd
+        and latest.ctx.name == ctx.name
+      then
+        done(latest)
+      end
+    end
+    if #ids == 0 then
+      launch()
+      return
+    end
+
+    restarting[key] = true
+    local deadline = vim.uv.now() + 5000
+    local function wait_for_exit()
+      if not vim.tbl_contains(vim.fn.jobwait(ids, 0), -1) then
+        launch()
+      elseif vim.uv.now() >= deadline then
+        restarting[key] = nil
+        vim.notify(
+          'Timed out waiting for task to exit: ' .. ctx.name,
+          vim.log.levels.ERROR
+        )
+      else
+        vim.defer_fn(wait_for_exit, 50)
+      end
+    end
+    vim.defer_fn(wait_for_exit, 50)
+  end, ctx.name, ctx, vim.fs.joinpath(ctx.cwd, '.nvim'))
 end
 
 --- Select a task in the current project.
 function M.select()
+  local cwd, dir, buf = config.context()
   collect(function(tasks, ctx)
     local names = vim.tbl_keys(tasks)
     if #names == 0 then
@@ -123,7 +227,7 @@ function M.select()
         run(tasks, ctx, name)
       end
     end)
-  end)
+  end, nil, { cwd = cwd, bufnr = buf }, dir)
 end
 
 --- Include a Neovim job started by an action in TaskStop.
@@ -194,6 +298,9 @@ function M.setup()
       M.run(opts.args)
     end
   end, { nargs = '?', desc = 'Select or run a project task' })
+  vim.api.nvim_create_user_command('TaskRerun', function()
+    M.rerun()
+  end, { desc = 'Select a task to rerun' })
   vim.api.nvim_create_user_command('TaskStop', function(opts)
     M.stop(opts.args ~= '' and opts.args or nil)
   end, { nargs = '?', desc = 'Stop a running task' })
