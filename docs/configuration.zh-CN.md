@@ -2,7 +2,7 @@
 
 [English](configuration.md) | [简体中文](configuration.zh-CN.md)
 
-[返回 README](../README.zh-CN.md) · [快捷键](keymaps.zh-CN.md) · [工具链](toolchain.zh-CN.md)
+[返回 README](../README.zh-CN.md) · [快捷键](keymaps.zh-CN.md) · [工具链](toolchain.zh-CN.md) · [本地库](lib/libraries.zh-CN.md)
 
 ## 插件加载与功能
 
@@ -22,14 +22,14 @@ Lazy 导入 `plugins` 以及 `coding`、`colorschemes`、`deps`、`editor`、`hi
 | 会话         | session.nvim 在 `BufReadPre` 加载；启用自动保存，关闭自动恢复与切换会话时保存；提供恢复、选择和手动保存键位                                                       |
 | 搜索替换     | grug-far 通过命令/快捷键加载                                                                                                                                      |
 | UI           | Alpha 在 `VimEnter`，Heirline 在 `UIEnter`；Incline、缩进线、Treesitter context 在 `BufEdit`                                                                      |
-| 消息与诊断   | cmdline.nvim 与 notify.nvim 启动加载，负责命令行/消息界面与通知；notify.nvim 同时处理 LSP 进度；tiny-inline-diagnostic 在 `LspAttach` 加载并关闭原生 virtual text |
+| 消息与诊断   | `lib.cmdline` 与 `lib.notify` 在启动时接管命令行、消息界面、通知和 LSP 进度；tiny-inline-diagnostic 在 `LspAttach` 加载并关闭原生 virtual text |
 | 其他         | Which-key 在 `VeryLazy`，Yanky 和 Screenkey 由键位触发；WakaTime 在 `BufEdit`                                                                                     |
 | HTTP         | nvim-http-client 通过 `VeryLazy`、`http/rest` 或快捷键加载；向上查找 `http-client.env.json`                                                                       |
 | AI           | Luma 在 `BufReadPost` 从本地 `~/Projects/lib/luma.nvim` 加载；Minuet 是 blink.cmp 的依赖                                                                          |
 
 明确禁用的 spec：persistence.nvim、noice.nvim、nvim-notify、refactoring.nvim、mini.pairs、rainbow-delimiters.nvim、tiny-cmdline.nvim、transparent.nvim、mini.clue、neoscroll.nvim、snacks.nvim、treesitter-parser-registry。`lspconfig.lua` 返回空表，当前不使用 nvim-lspconfig 插件配置 LSP。透明效果来自本地主题模块，与禁用的 transparent.nvim 无关。
 
-cmdline.nvim 启用命令行弹窗、消息/搜索通知视图和 NUI popup menu。notify.nvim 将匹配 `saved …`、`written` 或 `已写入` 的保存确认路由到内置 Fidget 视图，其余 `vim.notify()` 与 `msg.show.*` 消息进入常规通知。`<leader>n` 查看通知历史，`<leader>fn` 查看 Fidget 历史。`NVIM_PLUGIN_MODE=dev` 还会启用 notify.nvim 的调试输出。
+`lib.cmdline` 启用命令行弹窗、消息与搜索视图，以及 NUI 补全菜单。`lib.notify` 将匹配 `saved …`、`written` 或 `已写入` 的保存确认发往内置 Fidget 视图，其余 `vim.notify()` 与 `msg.show.*` 消息进入常规通知。`<leader>n` 查看通知历史，`<leader>fn` 查看 Fidget 历史。[命令行](lib/cmdline.zh-CN.md) · [通知](lib/notify.zh-CN.md)
 
 ## 项目配置
 
@@ -52,6 +52,10 @@ cmdline.nvim 启用命令行弹窗、消息/搜索通知视图和 NUI popup menu
 ```
 
 规则的键是相对项目根目录的 glob，由 Neovim 的 `vim.glob` 匹配。多个规则命中时，使用 glob 按字典序排列后的第一条。`${dirname}` 展开为文件的父目录名，`${dirname(1)}` 为上两级目录名，数字可继续增加。`src/app/dashboard/settings/page.tsx` 会显示为 `dashboard/settings - page.tsx`。在 Neovim 中保存规则文件或切回 Neovim 时会重新读取配置。
+
+### 项目任务
+
+使用 `:Task` 运行 `.nvim/tasks.json` 中的任务，使用 `:TaskOutput` 查看后台任务的输出。配置与自定义 action 见[项目任务](lib/task.zh-CN.md)。
 
 ## 工具链的实际行为
 

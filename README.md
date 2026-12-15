@@ -9,6 +9,7 @@ The configuration runs on **Neovim 0.13**. It uses newer built-in APIs such as `
 - [Keymap reference](docs/keymaps.md)
 - [Features, dependencies, and troubleshooting](docs/configuration.md)
 - [Languages and toolchain configuration](docs/toolchain.md)
+- [Local libraries](docs/lib/libraries.md)
 
 ## Installation
 
