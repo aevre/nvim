@@ -31,6 +31,28 @@ Explicitly disabled specs: persistence.nvim, noice.nvim, nvim-notify, refactorin
 
 cmdline.nvim enables the command-line popup, message/search notification views, and the NUI popup menu. notify.nvim routes matching save confirmations (`saved …`, `written`, or `已写入`) to its Fidget view; other `vim.notify()` and `msg.show.*` messages go to regular notifications. `<leader>n` opens notification history and `<leader>fn` opens Fidget history. `NVIM_PLUGIN_MODE=dev` also enables notify.nvim debug output.
 
+## Project Configuration
+
+Keep project-specific Neovim settings in a `.nvim/` directory at the project root. Heirline searches upward from each buffer's file for the nearest `.nvim/` and looks for `tab-labels.jsonc` first, followed by `tab-labels.json`. Both files support `//` line comments and `/* ... */` block comments. Buffers with no applicable rule show their ordinary filename.
+
+Save the following as `.nvim/tab-labels.jsonc` in a Next.js project.
+
+```jsonc
+{
+  // Next.js App Router
+  "**/app/**/page.tsx": "${dirname(1)}/${dirname} - page.tsx",
+  "**/app/**/layout.tsx": "${dirname(1)}/${dirname} - layout.tsx",
+  "**/app/**/loading.tsx": "${dirname(1)}/${dirname} - loading.tsx",
+  "**/app/**/error.tsx": "${dirname(1)}/${dirname} - error.tsx",
+  "**/app/**/not-found.tsx": "${dirname(1)}/${dirname} - not-found.tsx",
+  "**/app/**/template.tsx": "${dirname(1)}/${dirname} - template.tsx",
+  "**/app/**/default.tsx": "${dirname(1)}/${dirname} - default.tsx",
+  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts"
+}
+```
+
+Rule keys are project-relative globs matched by `vim.glob`. If multiple rules match, Heirline uses the first glob in lexicographic order. `${dirname}` expands to the immediate parent directory name. `${dirname(1)}` expands to the next directory up, and larger indices continue upward. For example, `src/app/dashboard/settings/page.tsx` appears as `dashboard/settings - page.tsx`. Saving the rule file in Neovim or returning focus to Neovim reloads the configuration.
+
 ## Actual Toolchain Behavior
 
 LSP uses `lsp/<name>.lua` and `vim.lsp.enable()`. Language specs are read when a filetype is opened. Servers with a Mason name mapping are enabled only if the corresponding Mason package is installed; names without a mapping pass this check directly. Having a server with the same name in PATH does not bypass the Mason requirement for mapped servers. Servers must also meet their own filetype, root, and command requirements.

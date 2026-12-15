@@ -31,6 +31,28 @@ Lazy 导入 `plugins` 以及 `coding`、`colorschemes`、`deps`、`editor`、`hi
 
 cmdline.nvim 启用命令行弹窗、消息/搜索通知视图和 NUI popup menu。notify.nvim 将匹配 `saved …`、`written` 或 `已写入` 的保存确认路由到内置 Fidget 视图，其余 `vim.notify()` 与 `msg.show.*` 消息进入常规通知。`<leader>n` 查看通知历史，`<leader>fn` 查看 Fidget 历史。`NVIM_PLUGIN_MODE=dev` 还会启用 notify.nvim 的调试输出。
 
+## 项目配置
+
+项目级 Neovim 配置放在项目根目录的 `.nvim/` 下。Heirline 从缓冲区文件所在目录向上查找最近的 `.nvim/`，优先读取 `tab-labels.jsonc`，也支持原有的 `tab-labels.json`。两种文件都支持 `//` 行注释和 `/* ... */` 块注释。没有配置文件或规则未命中时，标签栏显示普通文件名。
+
+把下面的内容保存为 Next.js 项目中的 `.nvim/tab-labels.jsonc`。
+
+```jsonc
+{
+  // Next.js App Router
+  "**/app/**/page.tsx": "${dirname(1)}/${dirname} - page.tsx",
+  "**/app/**/layout.tsx": "${dirname(1)}/${dirname} - layout.tsx",
+  "**/app/**/loading.tsx": "${dirname(1)}/${dirname} - loading.tsx",
+  "**/app/**/error.tsx": "${dirname(1)}/${dirname} - error.tsx",
+  "**/app/**/not-found.tsx": "${dirname(1)}/${dirname} - not-found.tsx",
+  "**/app/**/template.tsx": "${dirname(1)}/${dirname} - template.tsx",
+  "**/app/**/default.tsx": "${dirname(1)}/${dirname} - default.tsx",
+  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts"
+}
+```
+
+规则的键是相对项目根目录的 glob，由 Neovim 的 `vim.glob` 匹配。多个规则命中时，使用 glob 按字典序排列后的第一条。`${dirname}` 展开为文件的父目录名，`${dirname(1)}` 为上两级目录名，数字可继续增加。`src/app/dashboard/settings/page.tsx` 会显示为 `dashboard/settings - page.tsx`。在 Neovim 中保存规则文件或切回 Neovim 时会重新读取配置。
+
 ## 工具链的实际行为
 
 LSP 使用 `lsp/<名称>.lua` 和 `vim.lsp.enable()`。打开 filetype 时读取语言规格；有 Mason 名称映射的服务只有在对应 Mason 包已安装时才会启用，没有映射的名称直接通过这一检查。PATH 中存在同名服务并不能绕过已映射服务的 Mason 门槛。服务还需满足自身 filetype、root 和命令条件。
