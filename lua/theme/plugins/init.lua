@@ -33,6 +33,12 @@ M.plugins = {
     repos = { 'aevre/win.nvim' },
   },
   {
+    id = 'lib.task',
+    adapter = 'task',
+    builtin = true,
+    modules = { 'lib.task' },
+  },
+  {
     id = 'aerial.nvim',
     adapter = 'aerial',
     modules = { 'aerial' },
