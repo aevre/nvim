@@ -12,3 +12,4 @@ vim.keymap.set(
   { desc = 'Show task output' }
 )
 vim.keymap.set('n', '<leader>tx', '<cmd>TaskStop<cr>', { desc = 'Stop task' })
+vim.keymap.set('n', '<leader>tr', '<cmd>TaskRerun<cr>', { desc = 'Rerun task' })

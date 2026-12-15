@@ -6,7 +6,7 @@ local ns = vim.api.nvim_create_namespace('lib.task.output')
 Win.style.add('task_output', {
   border = 'rounded',
   title_pos = 'left',
-  footer = ' x Stop   q Close ',
+  footer = ' r Rerun   x Stop   q Close ',
   footer_pos = 'right',
   width = 0.8,
   height = 0.6,
@@ -32,9 +32,21 @@ local function show(run)
     view:close()
   end
 
-  local win = Win({
+  local win
+  win = Win({
     style = 'task_output',
     keys = {
+      r = {
+        'r',
+        function()
+          require('lib.task').rerun(run, function(next_run)
+            if view == win then
+              show(next_run)
+            end
+          end)
+        end,
+        desc = 'Rerun task',
+      },
       x = {
         'x',
         function()
