@@ -74,7 +74,7 @@ function M.input(opts, on_confirm)
     if not window.closed then
       window:close()
     end
-    vim.schedule(function()
+    local function complete()
       window:close()
       -- A callback can open the next prompt before this one is restored.
       if not cancel_active and vim.api.nvim_win_is_valid(parent) then
@@ -84,7 +84,17 @@ function M.input(opts, on_confirm)
         end
       end
       on_confirm(value)
-    end)
+    end
+    -- A downstream picker cannot enter Terminal mode until Insert mode ends.
+    if vim.api.nvim_get_mode().mode:sub(1, 1) == 'i' then
+      vim.api.nvim_create_autocmd('ModeChanged', {
+        pattern = 'i*:*',
+        once = true,
+        callback = vim.schedule_wrap(complete),
+      })
+    else
+      vim.schedule(complete)
+    end
   end
   cancel_active = function()
     finish(nil)
@@ -211,8 +221,11 @@ function M.input(opts, on_confirm)
   window:on({ 'TextChanged', 'TextChangedI' }, update, { buf = true })
   update()
   vim.api.nvim_win_set_cursor(win, { 1, #(opts.default or '') })
-  vim.api.nvim_win_call(win, function()
-    vim.cmd('startinsert!')
+  -- Process the mode switch after any pending :stopinsert from the picker.
+  vim.schedule(function()
+    if not finished and vim.api.nvim_get_current_win() == win then
+      vim.api.nvim_feedkeys(vim.keycode('<C-\\><C-n>A'), 'ni', false)
+    end
   end)
   return window
 end
