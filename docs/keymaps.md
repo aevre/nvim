@@ -153,6 +153,18 @@ Source: [lsp.lua](../lua/config/lsp.lua), [diagnostic.lua](../lua/config/keymaps
 
 Source: [terminal.lua](../lua/config/keymaps/terminal.lua), [lazy.lua](../lua/config/lazy.lua), [session.lua](../lua/plugins/qol/session.lua), [yanky.lua](../lua/plugins/qol/yanky.lua), [screenkey.lua](../lua/plugins/ui/screenkey.lua), [mason.lua](../lua/plugins/lsp/mason.lua), [formatter.lua](../lua/plugins/formatter.lua), [codediff.lua](../lua/plugins/editor/codediff.lua). All terminal positions configured here use `jk` to leave terminal mode.
 
+## Project tasks
+
+| Key | Mode | Action |
+| --- | --- | --- |
+| `<leader>tt` | `n` | Select and run a task |
+| `<leader>tc` | `n` | Create a task |
+| `<leader>to` | `n` | View task output |
+| `<leader>tx` | `n` | Select a running task to stop |
+| `x` / `q` | `n` | Stop the displayed run / close its output window |
+
+[Task keymaps](../lua/config/keymaps/task.lua) · [Task documentation](lib/task.md)
+
 ## Coding, Completion, and Text Objects
 
 | Key                              | Mode    | Action                                                                                |

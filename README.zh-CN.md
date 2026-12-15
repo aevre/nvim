@@ -9,6 +9,7 @@
 - [快捷键参考](docs/keymaps.zh-CN.md)
 - [功能、依赖与排错](docs/configuration.zh-CN.md)
 - [语言与工具链配置](docs/toolchain.zh-CN.md)
+- [本地库](docs/lib/libraries.zh-CN.md)
 
 ## 安装
 

@@ -2,7 +2,7 @@
 
 [English](configuration.md) | [简体中文](configuration.zh-CN.md)
 
-[Back to README](../README.md) · [Keymaps](keymaps.md) · [Toolchain](toolchain.md)
+[Back to README](../README.md) · [Keymaps](keymaps.md) · [Toolchain](toolchain.md) · [Local Libraries](lib/libraries.md)
 
 ## Plugin Loading and Features
 
@@ -22,14 +22,14 @@ Lazy imports `plugins` and the `coding`, `colorschemes`, `deps`, `editor`, `high
 | Sessions                           | session.nvim loads on `BufReadPre`; autosave is enabled, automatic restoration and saving on session switch are disabled; keymaps restore, select, or save sessions                                             |
 | Search and replace                 | grug-far loads through commands/keymaps                                                                                                                                                                         |
 | UI                                 | Alpha loads on `VimEnter`, Heirline on `UIEnter`; Incline, indent guides, and Treesitter context load on `BufEdit`                                                                                              |
-| Messages and diagnostics           | cmdline.nvim and notify.nvim load at startup for command-line/message UI and notifications; notify.nvim also handles LSP progress; tiny-inline-diagnostic loads on `LspAttach` and disables native virtual text |
+| Messages and diagnostics           | `lib.cmdline` and `lib.notify` handle command-line UI, messages, notifications, and LSP progress at startup; tiny-inline-diagnostic loads on `LspAttach` and disables native virtual text |
 | Other                              | Which-key loads on `VeryLazy`; Yanky and Screenkey are triggered by keymaps; WakaTime loads on `BufEdit`                                                                                                        |
 | HTTP                               | nvim-http-client loads through `VeryLazy`, `http/rest`, or keymaps; it searches upward for `http-client.env.json`                                                                                               |
 | AI                                 | Luma loads from the local `~/Projects/lib/luma.nvim` checkout on `BufReadPost`; Minuet is a dependency of blink.cmp                                                                                             |
 
 Explicitly disabled specs: persistence.nvim, noice.nvim, nvim-notify, refactoring.nvim, mini.pairs, rainbow-delimiters.nvim, tiny-cmdline.nvim, transparent.nvim, mini.clue, neoscroll.nvim, snacks.nvim, and treesitter-parser-registry. `lspconfig.lua` returns an empty table; LSP is currently configured without the nvim-lspconfig plugin. Transparency comes from the local theme module and is unrelated to the disabled transparent.nvim.
 
-cmdline.nvim enables the command-line popup, message/search notification views, and the NUI popup menu. notify.nvim routes matching save confirmations (`saved …`, `written`, or `已写入`) to its Fidget view; other `vim.notify()` and `msg.show.*` messages go to regular notifications. `<leader>n` opens notification history and `<leader>fn` opens Fidget history. `NVIM_PLUGIN_MODE=dev` also enables notify.nvim debug output.
+`lib.cmdline` enables the command-line popup, message and search views, and the NUI popup menu. `lib.notify` routes matching save confirmations (`saved …`, `written`, or `已写入`) to its Fidget view. Other `vim.notify()` and `msg.show.*` messages go to regular notifications. `<leader>n` opens notification history and `<leader>fn` opens Fidget history. [Command line](lib/cmdline.md) · [Notifications](lib/notify.md)
 
 ## Project Configuration
 
@@ -52,6 +52,10 @@ Save the following as `.nvim/tab-labels.jsonc` in a Next.js project.
 ```
 
 Rule keys are project-relative globs matched by `vim.glob`. If multiple rules match, Heirline uses the first glob in lexicographic order. `${dirname}` expands to the immediate parent directory name. `${dirname(1)}` expands to the next directory up, and larger indices continue upward. For example, `src/app/dashboard/settings/page.tsx` appears as `dashboard/settings - page.tsx`. Saving the rule file in Neovim or returning focus to Neovim reloads the configuration.
+
+### Project Tasks
+
+Use `:Task` to run a task from `.nvim/tasks.json` and `:TaskOutput` to inspect a background run. See [Project Tasks](lib/task.md) for configuration and custom actions.
 
 ## Actual Toolchain Behavior
 

@@ -153,6 +153,18 @@
 
 来源：[terminal.lua](../lua/config/keymaps/terminal.lua)、[lazy.lua](../lua/config/lazy.lua)、[session.lua](../lua/plugins/qol/session.lua)、[yanky.lua](../lua/plugins/qol/yanky.lua)、[screenkey.lua](../lua/plugins/ui/screenkey.lua)、[mason.lua](../lua/plugins/lsp/mason.lua)、[formatter.lua](../lua/plugins/formatter.lua)、[codediff.lua](../lua/plugins/editor/codediff.lua)。这里配置的所有终端位置均使用 `jk` 退出终端模式。
 
+## 项目任务
+
+| 按键 | 模式 | 用途 |
+| --- | --- | --- |
+| `<leader>tt` | `n` | 选择并运行任务 |
+| `<leader>tc` | `n` | 创建任务 |
+| `<leader>to` | `n` | 查看任务输出 |
+| `<leader>tx` | `n` | 选择要停止的任务 |
+| `x` / `q` | `n` | 停止当前显示的任务 / 关闭输出窗口 |
+
+[任务键位](../lua/config/keymaps/task.lua) · [任务文档](lib/task.zh-CN.md)
+
 ## 编码、补全与文本对象
 
 | 按键                             | 模式    | 用途                                                       |
