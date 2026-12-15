@@ -120,7 +120,7 @@ function M.open(actions, inputs)
           if ok then
             vim.cmd.checktime()
             vim.notify(
-              ('Added %q to %s. Review the file and run :trust.'):format(
+              ('Added %q to %s. Review and trust it with :TaskTrust.'):format(
                 name,
                 path
               )

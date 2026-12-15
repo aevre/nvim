@@ -51,29 +51,35 @@ function M.register_action(name, handler, opts)
   inputs[name] = input
 end
 
-local function collect()
+local function collect(done, name)
   local cwd, dir, buf = config.context()
   local tasks = vim.tbl_extend('force', {}, personal)
-  if dir then
-    local file = vim.fs.joinpath(dir, 'tasks.json')
-    local ok, commands = pcall(config.read, file)
+  local ctx = { cwd = cwd, bufnr = buf }
+  if not dir or (name and tasks[name]) then
+    done(tasks, ctx)
+    return
+  end
+
+  local file = vim.fs.joinpath(dir, 'tasks.json')
+  require('lib.task.trust').open(file, function(contents)
+    local ok, commands = pcall(config.parse, contents)
     if not ok then
       vim.notify(file .. ': ' .. tostring(commands), vim.log.levels.ERROR)
-    elseif commands then
-      for name, spec in pairs(commands) do
-        if not tasks[name] then
-          tasks[name] = function(ctx)
-            local handler = actions[spec.action]
-            if not handler then
-              error('unknown action: ' .. spec.action, 0)
-            end
-            handler(vim.deepcopy(spec.cmd), ctx)
+      return
+    end
+    for task_name, spec in pairs(commands) do
+      if not tasks[task_name] then
+        tasks[task_name] = function(task_ctx)
+          local handler = actions[spec.action]
+          if not handler then
+            error('unknown action: ' .. spec.action, 0)
           end
+          handler(vim.deepcopy(spec.cmd), task_ctx)
         end
       end
     end
-  end
-  return tasks, { cwd = cwd, bufnr = buf }
+    done(tasks, ctx)
+  end)
 end
 
 ---@param tasks table<string, lib.task.Callback>
@@ -98,23 +104,25 @@ end
 --- Run a task by name.
 ---@param name string
 function M.run(name)
-  local tasks, ctx = collect()
-  run(tasks, ctx, name)
+  collect(function(tasks, ctx)
+    run(tasks, ctx, name)
+  end, name)
 end
 
 --- Select a task in the current project.
 function M.select()
-  local tasks, ctx = collect()
-  local names = vim.tbl_keys(tasks)
-  if #names == 0 then
-    vim.notify('No tasks available', vim.log.levels.INFO)
-    return
-  end
-  table.sort(names)
-  vim.ui.select(names, { prompt = 'Tasks:', kind = 'task' }, function(name)
-    if name then
-      run(tasks, ctx, name)
+  collect(function(tasks, ctx)
+    local names = vim.tbl_keys(tasks)
+    if #names == 0 then
+      vim.notify('No tasks available', vim.log.levels.INFO)
+      return
     end
+    table.sort(names)
+    vim.ui.select(names, { prompt = 'Tasks:', kind = 'task' }, function(name)
+      if name then
+        run(tasks, ctx, name)
+      end
+    end)
   end)
 end
 
@@ -189,6 +197,18 @@ function M.setup()
   vim.api.nvim_create_user_command('TaskStop', function(opts)
     M.stop(opts.args ~= '' and opts.args or nil)
   end, { nargs = '?', desc = 'Stop a running task' })
+  vim.api.nvim_create_user_command('TaskTrust', function()
+    local _, dir = config.context()
+    if not dir then
+      vim.notify('No .nvim/tasks.json found', vim.log.levels.WARN)
+      return
+    end
+    require('lib.task.trust').open(
+      vim.fs.joinpath(dir, 'tasks.json'),
+      nil,
+      true
+    )
+  end, { desc = 'Review and trust the project task file' })
   vim.api.nvim_create_user_command('TaskCreate', M.create, {
     desc = 'Create a project task',
   })

@@ -17,10 +17,10 @@ Create `.nvim/tasks.json` in the project root. The object keys are the task name
 }
 ```
 
-When `:Task` finds an untrusted file, press `v` (View) in Neovim's prompt. Review the file, run `:trust` in that buffer, and run `:Task` again. Pressing Enter in the prompt selects Ignore. You can also open the file manually and run `:trust`. Review and trust it again after editing. The runner searches upward from the current file's directory, or from the current working directory in unnamed and special buffers. `ctx.cwd` is the project directory containing `.nvim/tasks.json`.
+When `:Task` finds an untrusted `.nvim/tasks.json`, it opens a read-only preview. Press `t` to trust the reviewed content and continue, or `q` to cancel. Use `:TaskTrust` to open the preview without running a task. Changes require another review. The runner searches upward from the current file's directory, or from the current working directory in unnamed and special buffers. `ctx.cwd` is the project directory containing `.nvim/tasks.json`.
 
 - `:Task` opens the task picker. `:Task Build` runs `Build` directly.
-- `:TaskCreate` asks for a task name, an action, and its input. It writes `.nvim/tasks.json` in the detected project, creating the file if needed. Existing task names and unsaved edits are protected. Review the updated JSON and run `:trust` before using it.
+- `:TaskCreate` asks for a task name, an action, and its input. It writes `.nvim/tasks.json` in the detected project, creating the file if needed. Existing task names and unsaved edits are protected. Review the updated JSON with `:TaskTrust`, or review it when prompted by `:Task`.
 - `:TaskStop` opens a picker of running tracked jobs. `:TaskStop Build` or `require('lib.task').stop('Build')` stops a named task in the current project. Existing output stays available.
 - `:TaskOutput` lists background runs with their status. Choose a run to see live stdout and stderr and the exit code. Warning lines and error output use the active theme’s diagnostic colors. Press `x` to stop the displayed run and keep its log open. Press `q` to close the view while the process continues. The global mappings are `<leader>tt` to run, `<leader>tc` to create, `<leader>to` to view output, and `<leader>tx` to pick a task to stop.
 
@@ -83,7 +83,7 @@ The input prompts, task pickers, output window, and task terminal frames use the
 ## Source layout
 
 - `lua/lib/task/init.lua` exposes the Lua API and registers commands.
-- `config.lua` finds, trusts, and validates project configuration. `types.lua` defines the public types.
+- `config.lua` finds and validates project configuration. `trust.lua` handles review and content-based trust. `types.lua` defines the public types.
 - `actions.lua` and `init.lua` define the built-in handlers. `create.lua` handles the creation flow and JSON writes.
 - The configuration entry point controls setup order. Task extensions are registered separately. [Startup entry point](../../lua/config/lib/init.lua) · [Task extensions](../../lua/config/lib/task.lua)
 - `runner.lua` owns background processes and their output. `output.lua` renders the run picker and live log view.
