@@ -46,14 +46,21 @@ return {
       -- },
       ['qwen3.5:4b-q6_k'] = {
         backend = 'llama.cpp',
-        model = 'unsloth/Qwen3.5-4B-GGUF:Q6_K',
+        model = 'Qwen3.5-4B-GGUF',
         think = false,
         url = 'http://127.0.0.1:12312/v1/chat/completions',
         timeout = 600000,
       },
+      ['qwen4:35b-a3b-ud-q4_k_m'] = {
+        backend = 'llama.cpp',
+        model = 'Qwen4-35B-A3B-GGUF',
+        think = false,
+        url = 'http://127.0.0.1:12312/v1/chat/completions',
+        timeout = 60 * 60 * 1000, -- Allow time to process long prompts in the 64K context.
+      },
       ['codegemma:2b-q6_k'] = {
         backend = 'llama.cpp',
-        model = 'bartowski/codegemma-2b-GGUF:Q6_K',
+        model = 'codegemma-2b-GGUF',
         think = false,
         url = 'http://127.0.0.1:12312/v1/chat/completions',
         timeout = 600000,

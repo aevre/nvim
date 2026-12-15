@@ -26,7 +26,7 @@ return {
         openai_fim_compatible = {
           api_key = 'TERM',
           end_point = 'http://127.0.0.1:12312/v1/completions',
-          model = 'bartowski/codegemma-2b-GGUF:Q6_K',
+          model = 'codegemma-2b-GGUF',
           name = 'llama.cpp',
           stream = false,
           optional = {
