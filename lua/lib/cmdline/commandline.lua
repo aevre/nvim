@@ -857,18 +857,22 @@ function M.refresh_search_count()
       for _, chunk in ipairs(search_chunks) do
         count_width = count_width + vim.fn.strdisplaywidth(chunk[1])
       end
-      local match_end = vim.fn.screenpos(win, cursor[1], end_col + 1)
+      local match_end = vim.fn.screenpos(win, cursor[1], end_col)
       local match_start = vim.fn.screenpos(win, cursor[1], start_col + 1)
+      local text_start = vim.fn.screenpos(win, cursor[1], 1).col
       local win_col = vim.api.nvim_win_get_position(win)[2]
-      local right_col = match_end.col + 3
-      local right_edge = win_col + vim.api.nvim_win_get_width(win)
-      if right_col + count_width - 1 <= right_edge then
-        mark.virt_text_pos = 'overlay'
-        mark.virt_text_win_col = right_col - win_col - 1
+      local text_offset = text_start - win_col - 1
+      local text_width = vim.api.nvim_win_get_width(win) - text_offset
+      local right_col = match_end.endcol - text_start + 3
+      local max_col = math.max(0, text_width - count_width)
+      mark.virt_text_pos = 'overlay'
+      if match_end.col > 0 and right_col + count_width <= text_width then
+        mark.virt_text_win_col = right_col
       else
-        mark.virt_text_pos = 'overlay'
-        mark.virt_text_win_col =
-          math.max(0, match_start.col - win_col - count_width - 3)
+        mark.virt_text_win_col = math.min(
+          max_col,
+          math.max(0, match_start.col - text_start - count_width - 3)
+        )
       end
     end
     if
