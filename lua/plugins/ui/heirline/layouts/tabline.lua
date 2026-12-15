@@ -1,5 +1,6 @@
 local icons = require('config.icons')
 local utils = require('heirline.utils')
+local labels = require('plugins.ui.heirline.labels')
 local tabline = require('plugins.ui.heirline.components.tabline')
 
 local buflist_cache = {}
@@ -49,7 +50,12 @@ local BufferBlock = {
     self.filepath = vim.api.nvim_buf_get_name(self.bufnr)
     self.filename = self.filepath == '' and '[No Name]'
       or vim.fn.fnamemodify(self.filepath, ':t')
-    if #self.filename > self.filename_max_length then
+    local label = self.filepath ~= ''
+      and vim.bo[self.bufnr].buftype == ''
+      and labels.get(self.filepath)
+    if label then
+      self.filename = label
+    elseif #self.filename > self.filename_max_length then
       self.filename = self.filename:sub(1, self.filename_max_length) .. '...'
     end
 
@@ -65,7 +71,7 @@ local BufferBlock = {
     self.has_warnings = self.warnings > 0
 
     -- Padding
-    local current_width = 4 + #self.filename
+    local current_width = 4 + vim.fn.strdisplaywidth(self.filename)
     local padding_needed = math.max(0, self.buffer_min_width - current_width) --[[@as integer]]
     self.buffer_padding = math.floor(padding_needed / 2)
   end,

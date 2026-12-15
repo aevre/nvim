@@ -4,7 +4,7 @@ return {
   common.FileIcon,
   {
     provider = function(self)
-      return self.filename
+      return (self.filename:gsub('%%', '%%%%'))
     end,
     hl = function(self)
       local diag = self.palette.diag or {}
