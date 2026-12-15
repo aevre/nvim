@@ -27,14 +27,9 @@ function M.decode(contents)
   return tasks
 end
 
----@param file string
----@return table<string, lib.task.Spec>?
-function M.read(file)
-  local contents = vim.secure.read(file)
-  if type(contents) ~= 'string' then
-    return
-  end
-
+---@param contents string
+---@return table<string, lib.task.Spec>
+function M.parse(contents)
   local specs = {}
   for name, value in pairs(M.decode(contents)) do
     local spec = value
