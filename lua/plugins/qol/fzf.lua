@@ -8,7 +8,20 @@ return {
   ---@type fzf-lua.Config | { }
   opts = {
     fzf_colors = true,
-    ui_select = {},
+    ui_select = function(opts)
+      local kind = opts.kind or ''
+      if kind == 'task' or vim.startswith(kind, 'task_') then
+        return {
+          hls = {
+            normal = 'TaskNormal',
+            border = 'TaskBorder',
+            title = 'TaskTitle',
+            fzf = { normal = 'TaskNormal', prompt = 'TaskTitle' },
+          },
+        }
+      end
+      return {}
+    end,
     lsp = { code_actions = { previewer = false } },
     winopts = {
       row = 0.50,
