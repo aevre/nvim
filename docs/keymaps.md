@@ -161,6 +161,8 @@ Source: [terminal.lua](../lua/config/keymaps/terminal.lua), [lazy.lua](../lua/co
 | `<leader>tc` | `n` | Create a task |
 | `<leader>to` | `n` | View task output |
 | `<leader>tx` | `n` | Select a running task to stop |
+| `<leader>td` | `n` | Select a task to clear its finished runs |
+| `<leader>tD` | `n` | Clear all finished runs in the current project |
 | `x` / `q` | `n` | Stop the displayed run / close its output window |
 
 [Task keymaps](../lua/config/keymaps/task.lua) · [Task documentation](lib/task.md)

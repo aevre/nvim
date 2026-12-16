@@ -9,20 +9,13 @@ return function()
 
   task.register_action('terminal', function(cmd, ctx)
     local terminal = require('lib.terminal')
-    local existing =
-      terminal.get(cmd, { cwd = ctx.cwd, count = 1, create = false })
-    if existing then
-      local job = vim.bo[existing.buf].channel
-      if job > 0 and vim.fn.jobwait({ job }, 0)[1] == -1 then
-        task.track_job(ctx, job)
-        existing:show():focus()
-        return
-      end
-      existing:close()
+    local count = 1
+    while terminal.get(cmd, { cwd = ctx.cwd, count = count, create = false }) do
+      count = count + 1
     end
     local opened = terminal.open(cmd, {
       cwd = ctx.cwd,
-      count = 1,
+      count = count,
       auto_close = false,
       win = task_win,
     })

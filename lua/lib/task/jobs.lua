@@ -2,6 +2,7 @@ local M = {}
 
 ---@class lib.task.Job
 ---@field id integer
+---@field job_id integer
 ---@field name string
 ---@field cwd string
 ---@field ctx lib.task.Context
@@ -19,15 +20,16 @@ end
 ---@param ctx lib.task.Context
 ---@param id integer
 function M.track(ctx, id)
-  local job = { id = id, name = ctx.name, cwd = ctx.cwd, ctx = ctx }
+  local job = {
+    id = id,
+    job_id = id,
+    name = ctx.name,
+    cwd = ctx.cwd,
+    ctx = ctx,
+    terminal_count = ctx.terminal_count,
+  }
   if id > 0 then
     jobs[vim.inspect({ id, ctx.cwd, ctx.name })] = job
-  end
-  for i, previous in ipairs(history) do
-    if previous.cwd == ctx.cwd and previous.name == ctx.name then
-      table.remove(history, i)
-      break
-    end
   end
   table.insert(history, 1, job)
 end
@@ -43,6 +45,17 @@ function M.list()
     end
   end
   return active
+end
+
+---@param matches fun(ctx: lib.task.Context): boolean
+function M.clear(matches)
+  local active = {}
+  for _, job in ipairs(M.list()) do
+    active[job] = true
+  end
+  history = vim.tbl_filter(function(job)
+    return active[job] == true or not matches(job.ctx)
+  end, history)
 end
 
 ---@param id integer

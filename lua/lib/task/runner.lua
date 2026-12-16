@@ -5,8 +5,10 @@ local M = {}
 ---@field stream 'stdout'|'stderr'
 
 ---@class lib.task.Run
+---@field id integer
 ---@field ctx lib.task.Context
 ---@field job? integer
+---@field job_id? integer
 ---@field lines lib.task.Line[]
 ---@field pending table<string, string>
 ---@field status string
@@ -14,11 +16,19 @@ local M = {}
 
 ---@type lib.task.Run[]
 local runs = {}
+local next_id = 1
 local max_lines = 1000
 local max_line_bytes = 4096
 
 function M.list()
   return vim.list_slice(runs)
+end
+
+---@param matches fun(ctx: lib.task.Context): boolean
+function M.clear(matches)
+  runs = vim.tbl_filter(function(run)
+    return run.status == 'Running' or not matches(run.ctx)
+  end, runs)
 end
 
 ---@param run lib.task.Run
@@ -60,19 +70,15 @@ end
 ---@param cmd lib.task.Command
 ---@param ctx lib.task.Context
 function M.start(cmd, ctx)
-  for i, run in ipairs(runs) do
-    if run.ctx.cwd == ctx.cwd and run.ctx.name == ctx.name then
-      if run.status == 'Running' then
-        vim.notify(ctx.name .. ' is already running. See :TaskOutput.')
-        return
-      end
-      table.remove(runs, i)
-      break
-    end
-  end
-
   ---@type lib.task.Run
-  local run = { ctx = ctx, lines = {}, pending = {}, status = 'Running' }
+  local run = {
+    id = next_id,
+    ctx = ctx,
+    lines = {},
+    pending = {},
+    status = 'Running',
+  }
+  next_id = next_id + 1
   table.insert(runs, 1, run)
   local ok, job = pcall(vim.fn.jobstart, cmd, {
     cwd = ctx.cwd,
@@ -98,6 +104,7 @@ function M.start(cmd, ctx)
     error(message, 0)
   end
   run.job = job
+  run.job_id = job
   require('lib.task.jobs').track(ctx, job)
 end
 

@@ -161,6 +161,8 @@
 | `<leader>tc` | `n` | 创建任务 |
 | `<leader>to` | `n` | 查看任务输出 |
 | `<leader>tx` | `n` | 选择要停止的任务 |
+| `<leader>td` | `n` | 选择任务，清除该任务已结束的记录 |
+| `<leader>tD` | `n` | 清除当前项目所有已结束的记录 |
 | `x` / `q` | `n` | 停止当前显示的任务 / 关闭输出窗口 |
 
 [任务键位](../lua/config/keymaps/task.lua) · [任务文档](lib/task.zh-CN.md)
