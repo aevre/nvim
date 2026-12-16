@@ -73,6 +73,24 @@ return {
     },
     tools = require('plugins.qol.luma.tools'),
   },
+  config = function(_, opts)
+    require('luma').setup(opts)
+
+    local theme = require('theme')
+    local function apply_highlights()
+      local groups =
+        require('theme.plugins').get('luma', theme.get_palette(), theme.opts)
+      for name, hl in pairs(groups) do
+        vim.api.nvim_set_hl(0, name, hl)
+      end
+    end
+
+    apply_highlights()
+    vim.api.nvim_create_autocmd('ColorScheme', {
+      group = vim.api.nvim_create_augroup('theme_luma', { clear = true }),
+      callback = apply_highlights,
+    })
+  end,
   keys = {
     { '<leader>ac', '<cmd>LumaToggle<cr>', desc = 'Toggle chat' },
     {
