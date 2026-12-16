@@ -142,6 +142,19 @@ local function show(run)
   refresh()
 end
 
+---@param matches fun(ctx: lib.task.Context): boolean
+function M.close_cleared(matches)
+  if
+    current
+    and current.status ~= 'Running'
+    and matches(current.ctx)
+    and view
+    and view:valid()
+  then
+    view:close()
+  end
+end
+
 function M.select()
   local runs = runner.list()
   if #runs == 0 then
@@ -152,7 +165,12 @@ function M.select()
     prompt = 'Task Output:',
     kind = 'task_output',
     format_item = function(run)
-      return ('%s [%s] — %s'):format(run.ctx.name, run.status, run.ctx.cwd)
+      return ('%s [%s] #%d — %s'):format(
+        run.ctx.name,
+        run.status,
+        run.id,
+        run.ctx.cwd
+      )
     end,
   }, function(run)
     if run then

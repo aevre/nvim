@@ -89,8 +89,12 @@ local function run(tasks, ctx, name)
     return
   end
   vim.notify(('Running task %q'):format(name), vim.log.levels.INFO)
-  local ok, err =
-    pcall(tasks[name], { cwd = ctx.cwd, bufnr = ctx.bufnr, name = name })
+  local task_ctx = vim.tbl_extend('force', {}, ctx, {
+    cwd = ctx.cwd,
+    bufnr = ctx.bufnr,
+    name = name,
+  })
+  local ok, err = pcall(tasks[name], task_ctx)
   if not ok then
     vim.notify(
       ('Task %q: %s'):format(name, tostring(err)),
@@ -133,15 +137,17 @@ function M.rerun(previous, done)
     end
     local active = {}
     for _, job in ipairs(jobs.list()) do
-      if job.cwd == cwd then
-        active[job.name] = true
-      end
+      active[job.id] = true
     end
     vim.ui.select(entries, {
       prompt = 'Rerun task:',
       kind = 'task_rerun',
       format_item = function(job)
-        return active[job.name] and job.name .. ' [Running]' or job.name
+        return ('%s [%s] — %s'):format(
+          job.name,
+          active[job.id] and 'Running' or 'Finished',
+          job.id
+        )
       end,
     }, function(job)
       if job then
@@ -151,7 +157,9 @@ function M.rerun(previous, done)
     return
   end
 
-  local ctx = previous.ctx
+  local ctx = vim.tbl_extend('force', {}, previous.ctx, {
+    terminal_count = previous.terminal_count,
+  })
   collect(function(tasks, context)
     if not tasks[ctx.name] then
       run(tasks, context, ctx.name)
@@ -161,14 +169,16 @@ function M.rerun(previous, done)
     if restarting[key] then
       return
     end
+    local previous_id = previous.job_id or previous.job or previous.id
     local ids = {}
-    for _, job in ipairs(jobs.list()) do
-      if job.cwd == ctx.cwd and job.name == ctx.name then
-        ids[#ids + 1] = job.id
-        if not jobs.stop(job.id) and vim.fn.jobwait({ job.id }, 0)[1] == -1 then
-          vim.notify('Could not stop task: ' .. ctx.name, vim.log.levels.ERROR)
-          return
-        end
+    if previous_id and vim.fn.jobwait({ previous_id }, 0)[1] == -1 then
+      ids[1] = previous_id
+      if
+        not jobs.stop(previous_id)
+        and vim.fn.jobwait({ previous_id }, 0)[1] == -1
+      then
+        vim.notify('Could not stop task: ' .. ctx.name, vim.log.levels.ERROR)
+        return
       end
     end
 
@@ -176,7 +186,7 @@ function M.rerun(previous, done)
       restarting[key] = nil
       local runner = require('lib.task.runner')
       local before = runner.list()[1]
-      run(tasks, context, ctx.name)
+      run(tasks, vim.tbl_extend('force', {}, context, ctx), ctx.name)
       local latest = runner.list()[1]
       if
         done
@@ -280,6 +290,72 @@ function M.stop(name)
   end)
 end
 
+local function clear_project()
+  local cwd = config.context()
+  local channel = vim.bo.channel
+  for _, job in ipairs(require('lib.task.jobs').history()) do
+    if job.id > 0 and job.id == channel then
+      return job.cwd
+    end
+  end
+  return cwd
+end
+
+local function clear(cwd, name)
+  local function matches(ctx)
+    return ctx.cwd == cwd and (name == nil or ctx.name == name)
+  end
+  require('lib.task.jobs').clear(matches)
+  require('lib.task.runner').clear(matches)
+  local output = package.loaded['lib.task.output']
+  if output then
+    output.close_cleared(matches)
+  end
+end
+
+--- Clear finished task history in the current project.
+---@param name? string
+function M.clear(name)
+  clear(clear_project(), name)
+end
+
+local function select_clear()
+  local cwd = clear_project()
+  local jobs = require('lib.task.jobs')
+  local active, names = {}, {}
+  for _, job in ipairs(jobs.list()) do
+    active[job.id] = true
+  end
+  for _, job in ipairs(jobs.history()) do
+    if job.cwd == cwd and not active[job.id] then
+      names[job.name] = true
+    end
+  end
+  for _, run in ipairs(require('lib.task.runner').list()) do
+    if run.ctx.cwd == cwd and run.status ~= 'Running' then
+      names[run.ctx.name] = true
+    end
+  end
+  local entries = vim.tbl_keys(names)
+  if #entries == 0 then
+    vim.notify(
+      'No finished tasks to clear in this project',
+      vim.log.levels.INFO
+    )
+    return
+  end
+  table.sort(entries)
+  vim.ui.select(
+    entries,
+    { prompt = 'Clear task history:', kind = 'task_clear' },
+    function(name)
+      if name then
+        clear(cwd, name)
+      end
+    end
+  )
+end
+
 --- Select a background task run and open its output.
 function M.output()
   require('lib.task.output').select()
@@ -319,6 +395,16 @@ function M.setup()
   vim.api.nvim_create_user_command('TaskCreate', M.create, {
     desc = 'Create a project task',
   })
+  vim.api.nvim_create_user_command('TaskClear', function(opts)
+    if opts.args == '' then
+      select_clear()
+    else
+      M.clear(opts.args)
+    end
+  end, { nargs = '?', desc = 'Clear finished runs of a task' })
+  vim.api.nvim_create_user_command('TaskClearAll', function()
+    M.clear()
+  end, { desc = 'Clear finished task history in the current project' })
   vim.api.nvim_create_user_command('TaskOutput', M.output, {
     desc = 'Select a background task to view its output',
   })

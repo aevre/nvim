@@ -22,8 +22,10 @@ When `:Task` finds an untrusted `.nvim/tasks.json`, it opens a read-only preview
 - `:Task` opens the task picker. `:Task Build` runs `Build` directly.
 - `:TaskCreate` asks for a task name, an action, and its input. It writes `.nvim/tasks.json` in the detected project, creating the file if needed. Existing task names and unsaved edits are protected. Review the updated JSON with `:TaskTrust`, or review it when prompted by `:Task`.
 - `:TaskStop` opens a picker of running tracked jobs. `:TaskStop Build` or `require('lib.task').stop('Build')` stops a named task in the current project. Existing output stays available.
-- `:TaskRerun` (`<leader>tr`) lists tasks previously run in the current project, including `shell` and `terminal` tasks. Selecting a running task stops it and waits for it to exit before starting it again. Finished tasks restart directly. Press `r` in the output window to restart the displayed task and follow its new output. Reruns use the current task definition and check trust before stopping a running job.
-- `:TaskOutput` lists background runs with their status. Choose a run to see live stdout and stderr and the exit code. Warning lines and error output use the active theme’s diagnostic colors. Press `x` to stop the displayed run and keep its log open. Press `q` to close the view while the process continues. The global mappings are `<leader>tt` to run, `<leader>tc` to create, `<leader>to` to view output, and `<leader>tx` to pick a task to stop.
+- Every `:Task` / `task.run()` starts a new run with its own output; multiple runs of the same task may run in parallel. `:TaskRerun` (`<leader>tr`) lists each run in the current project, including `shell` and tracked `terminal` jobs. Rerunning targets only the selected run: if it is still running, it is stopped and awaited before a fresh run starts. Reruns use the current task definition and check trust. Press `r` in the output window to rerun that specific run.
+- `:TaskOutput` lists every background run separately, including repeated runs of the same task. Choose one to see live stdout and stderr and the exit code. Warning lines and error output use the active theme’s diagnostic colors. Press `x` to stop the displayed run and keep its log open. Press `q` to close the view while the process continues. The global mappings are `<leader>tt` to run, `<leader>tc` to create, `<leader>to` to view output, and `<leader>tx` to pick a running process to stop.
+
+- `:TaskClear Build` removes finished `Build` runs from `:TaskOutput` and `:TaskRerun`. `:TaskClearAll` removes all finished runs in the current project. Running jobs stay available. In Lua, use `require('lib.task').clear('Build')` or `clear()` for the entire current project.
 
 | Action | Behavior |
 | --- | --- |
@@ -37,10 +39,10 @@ This configuration installs the following extensions through `register_action()`
 
 | Action | Behavior |
 | --- | --- |
-| `terminal` | Opens an interactive terminal and keeps its output after exit. Running terminals for the same command and directory are reused. |
+| `terminal` | Opens an interactive terminal and keeps its output after exit. Each normal `:Task` run gets a new terminal. |
 | `lazygit` | Opens Lazygit at the project root. Pass arguments as an array such as `["log"]`. `:TaskCreate` offers `status` or `log`. Requires the `lazygit` executable. |
 
-For `shell` and `terminal`, a string uses Neovim's configured shell. An array passes the executable and arguments directly. Background logs keep the latest 1,000 lines, capped at 4,096 bytes each, for the latest run of each task per project in the current session. Running the same background task again while it is active keeps the existing process.
+For `shell` and `terminal`, a string uses Neovim's configured shell. An array passes the executable and arguments directly. Background logs retain each run in the current session, up to 1,000 lines and 4,096 bytes per line.
 
 ## Lua API
 
