@@ -133,6 +133,7 @@
 | `<leader>tk/tj/th/tl`       | `n`   | 切换上 / 下 / 左 / 右侧终端                |
 | `<leader>tm`                | `n`   | 浮动 `rmpc`                                |
 | `<leader>gg`                | `n`   | Lazygit                                    |
+| `<leader>jj`                | `n`   | Jujutsu 日志（`:J log`）                   |
 | `<leader>pu`                | `n`   | 调用 `vim.pack.update()`（不是 Lazy 更新） |
 | `jk`                        | `t`   | 本配置的终端窗口 / rmpc 返回普通模式       |
 | `<leader>L`                 | `n`   | Lazy                                       |
