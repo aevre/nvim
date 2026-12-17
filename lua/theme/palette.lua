@@ -20,23 +20,37 @@
 ---@field text string
 
 ---@class theme.Palette
+---@field mode? "dark"|"light"
 ---@field bg string
 ---@field bg_dim string
 ---@field bg_deep string
 ---@field bg_highlight string
 ---@field bg_search string
+---@field on_search? string
+---@field bg_inc_search? string
+---@field on_inc_search? string
+---@field terminal_bg? string
 ---@field fg string
 ---@field fg_muted string
 ---@field fg_gutter string
 ---@field fg_dark string
 ---@field border string
 ---@field border_highlight string
+---@field outline? string
 ---@field selection string
+---@field on_selection? string
 ---@field cursor_line string
----@field float { bg: string, fg: string, border: string }
+---@field float { bg: string, fg: string, border: string, border_highlight?: string }
 ---@field primary string
+---@field primary_fg? string
 ---@field primary_dim string
 ---@field primary_bright string
+---@field on_primary? string
+---@field secondary? string
+---@field on_secondary? string
+---@field tertiary? string
+---@field on_tertiary? string
+---@field on? table<string, string>
 ---@field rosewater string
 ---@field flamingo string
 ---@field pink string
@@ -71,7 +85,7 @@
 
 local hsluv = require('theme.hsluv')
 
-local day_brightness = 0.3
+local day_brightness = 0.22
 
 ---RGB transform
 ---@param color string
@@ -79,9 +93,9 @@ local day_brightness = 0.3
 local function rgb(color)
   color = color:lower()
   return {
-    tonumber(color:sub(2, 3), 16),
-    tonumber(color:sub(4, 5), 16),
-    tonumber(color:sub(6, 7), 16),
+    tonumber(color:sub(2, 3), 16) or 0,
+    tonumber(color:sub(4, 5), 16) or 0,
+    tonumber(color:sub(6, 7), 16) or 0,
   }
 end
 
@@ -102,6 +116,32 @@ local function blend(foreground, alpha, background)
   end
 
   return string.format('#%02x%02x%02x', channel(1), channel(2), channel(3))
+end
+
+local function srgb_to_lin(c)
+  c = c / 255.0
+  return c <= 0.03928 and (c / 12.92) or (((c + 0.055) / 1.055) ^ 2.4)
+end
+
+local function luminance(hex)
+  local ch = rgb(hex)
+  return 0.2126 * srgb_to_lin(ch[1])
+    + 0.7152 * srgb_to_lin(ch[2])
+    + 0.0722 * srgb_to_lin(ch[3])
+end
+
+local function contrast_ratio(a, b)
+  local la, lb = luminance(a), luminance(b)
+  if la < lb then
+    la, lb = lb, la
+  end
+  return (la + 0.05) / (lb + 0.05)
+end
+
+local function best_on(bg_hex, dark_ink, light_ink)
+  return contrast_ratio(dark_ink, bg_hex) >= contrast_ratio(light_ink, bg_hex)
+      and dark_ink
+    or light_ink
 end
 
 ---Tokyonight Invert logic
@@ -127,34 +167,81 @@ local function invert(color)
   return color
 end
 
+local function compute_badges(p, is_dark)
+  local dark_ink = is_dark and p.bg or p.fg
+  local light_ink = is_dark and p.fg or p.bg
+  if
+    contrast_ratio('#18181c', dark_ink) > contrast_ratio('#18181c', light_ink)
+  then
+    dark_ink = '#18181c'
+    light_ink = '#f4f4f8'
+  end
+  local keys = {
+    'primary',
+    'primary_bright',
+    'secondary',
+    'tertiary',
+    'green',
+    'pink',
+    'red',
+    'yellow',
+    'purple',
+    'teal',
+    'blue',
+    'orange',
+  }
+  local on = {}
+  for _, k in ipairs(keys) do
+    local bg = p[k] or p.primary
+    on[k] = best_on(bg, dark_ink, light_ink)
+  end
+  local err = (p.diag and p.diag.error) or p.red or p.primary
+  on.error = best_on(err, dark_ink, light_ink)
+  return on
+end
+
 ---@type theme.Palette
 local dark = {
+  mode = 'dark',
   bg = '#1b1d2b',
-  bg_dim = '#141622',
-  bg_deep = '#10121a',
-  bg_highlight = '#282c44',
-  bg_search = '#3d4470',
+  bg_dim = '#161824',
+  bg_deep = '#12131d',
+  bg_highlight = '#272b42',
+  bg_search = '#2f3d54',
+  on_search = '#c8d3f5',
+  bg_inc_search = '#78a9ff',
+  on_inc_search = '#141724',
+  terminal_bg = '#1b1d2b',
 
   fg = '#c8d3f5',
-  fg_muted = '#828bb8',
-  fg_gutter = '#444a73',
-  fg_dark = '#636da6',
+  fg_muted = '#98a2cf',
+  fg_gutter = '#565e8a',
+  fg_dark = '#727bb0',
 
   border = '#3b4261',
   border_highlight = '#78a9ff',
-  selection = '#363c66',
+  outline = '#5b6491',
+  selection = '#2f365c',
+  on_selection = '#c8d3f5',
   cursor_line = '#222538',
 
   -- Floating Windows
   float = {
-    bg = '#141622',
+    bg = '#161824',
     fg = '#c8d3f5',
     border = '#3b4261',
+    border_highlight = '#78a9ff',
   },
 
   primary = '#78a9ff',
-  primary_dim = '#436fcd',
+  primary_fg = '#78a9ff',
+  primary_dim = '#4b74cf',
   primary_bright = '#a1c2ff',
+  on_primary = '#141724',
+  secondary = '#82aaff',
+  on_secondary = '#141724',
+  tertiary = '#4fd6be',
+  on_tertiary = '#122220',
 
   rosewater = '#f2d5cf',
   flamingo = '#eebebe',
@@ -167,25 +254,25 @@ local dark = {
   peach = '#ef9f76',
   orange = '#ff966c',
   yellow = '#ffc777',
-  green = '#c3e88d',
-  green_dim = '#a6d189',
+  green = '#b5e385',
+  green_dim = '#7fa663',
   green_bright = '#4fd6be',
   teal = '#4fd6be',
   sky = '#99d1db',
   sapphire = '#85c1dc',
   blue = '#82aaff',
-  blue_dim = '#3e68d7',
+  blue_dim = '#4f73c7',
   blue_bright = '#65bcff',
   lavender = '#babbf1',
   cyan = '#86e1fc',
 
-  comment = '#636da6',
+  comment = '#737db3',
   terminal_black = '#444a73',
 
   git = {
-    add = '#b8db87',
+    add = '#b5e385',
     change = '#78a9ff',
-    delete = '#e26a75',
+    delete = '#ff757f',
   },
 
   diag = {
@@ -193,46 +280,170 @@ local dark = {
     warn = '#ffc777',
     info = '#78a9ff',
     hint = '#4fd6be',
-    bg_error = blend('#ff757f', 0.15, '#1b1d2b'),
-    bg_warn = blend('#ffc777', 0.15, '#1b1d2b'),
-    bg_info = blend('#78a9ff', 0.15, '#1b1d2b'),
-    bg_hint = blend('#4fd6be', 0.15, '#1b1d2b'),
+    bg_error = blend('#ff757f', 0.16, '#1b1d2b'),
+    bg_warn = blend('#ffc777', 0.16, '#1b1d2b'),
+    bg_info = blend('#78a9ff', 0.16, '#1b1d2b'),
+    bg_hint = blend('#4fd6be', 0.16, '#1b1d2b'),
   },
 
   diff = {
-    add = blend('#b8db87', 0.18, '#1b1d2b'),
-    change = blend('#78a9ff', 0.18, '#1b1d2b'),
-    delete = blend('#e26a75', 0.18, '#1b1d2b'),
-    text = blend('#78a9ff', 0.35, '#1b1d2b'),
+    add = blend('#b5e385', 0.17, '#1b1d2b'),
+    change = blend('#78a9ff', 0.16, '#1b1d2b'),
+    delete = blend('#ff757f', 0.17, '#1b1d2b'),
+    text = blend('#78a9ff', 0.30, '#1b1d2b'),
   },
 }
+dark.on = compute_badges(dark, true)
 
 ---@param base theme.Palette
 ---@return theme.Palette
 local function generate_light(base)
   local colors = vim.deepcopy(base)
   colors = invert(colors)
+  colors.mode = 'light'
 
-  -- Recalculate specific overlays based on the transposed primary
-  -- background and text colors to ensure smooth blending.
-  colors.bg_dim = blend(colors.bg, 0.9, colors.fg)
-  colors.bg_deep = blend(colors.bg_dim, 0.9, colors.fg)
+  colors.bg = '#f4f5fa'
+  colors.bg_dim = '#e9ecf5'
+  colors.bg_deep = '#dfe3f0'
+  colors.bg_highlight = '#dfe4f2'
+  colors.terminal_bg = colors.bg
 
-  -- Reblend backgrounds with transparency to prevent misalignment of the blending base.
-  colors.diag.bg_error = blend(colors.diag.error, 0.15, colors.bg)
-  colors.diag.bg_warn = blend(colors.diag.warn, 0.15, colors.bg)
-  colors.diag.bg_info = blend(colors.diag.info, 0.15, colors.bg)
-  colors.diag.bg_hint = blend(colors.diag.hint, 0.15, colors.bg)
+  colors.fg = '#1e2235'
+  colors.fg_muted = '#4a5273'
+  colors.fg_gutter = '#848db3'
+  colors.fg_dark = '#677096'
+  colors.comment = '#6a7299'
 
-  colors.diff.add = blend(colors.git.add, 0.18, colors.bg)
-  colors.diff.change = blend(colors.git.change, 0.18, colors.bg)
-  colors.diff.delete = blend(colors.git.delete, 0.18, colors.bg)
-  colors.diff.text = blend(colors.git.change, 0.35, colors.bg)
+  colors.border = '#b5bdd6'
+  colors.outline = '#8a93b8'
+  colors.primary = '#3366cc'
+  colors.primary_fg = '#2c5bb8'
+  colors.primary_dim = '#6086d6'
+  colors.primary_bright = '#1f4ca6'
+  colors.on_primary = '#ffffff'
+  colors.border_highlight = colors.primary_fg
+  colors.secondary = '#3f62b5'
+  colors.on_secondary = '#ffffff'
+  colors.tertiary = '#117a6b'
+  colors.on_tertiary = '#ffffff'
 
+  colors.float = {
+    bg = '#edf0f8',
+    fg = colors.fg,
+    border = colors.border,
+    border_highlight = colors.border_highlight,
+  }
+
+  colors.cursor_line = blend(colors.primary, 0.07, colors.bg)
+  colors.selection = blend(colors.primary, 0.18, colors.bg)
+  colors.on_selection = colors.fg
+  colors.bg_search = blend(colors.tertiary, 0.22, colors.bg)
+  colors.on_search = colors.fg
+  colors.bg_inc_search = colors.primary
+  colors.on_inc_search = colors.on_primary
+
+  colors.red = '#c42b42'
+  colors.red_dim = blend(colors.red, 0.65, colors.bg)
+  colors.maroon = '#b3344f'
+  colors.orange = '#b84c14'
+  colors.peach = '#b5521b'
+  colors.yellow = '#8a5d00'
+  colors.green = '#2e7526'
+  colors.green_dim = blend(colors.green, 0.65, colors.bg)
+  colors.green_bright = '#1d6b38'
+  colors.teal = '#117a6b'
+  colors.cyan = '#0e748a'
+  colors.sky = '#196e94'
+  colors.sapphire = '#1f64a3'
+  colors.blue = '#2c5bb8'
+  colors.blue_dim = blend(colors.blue, 0.65, colors.bg)
+  colors.blue_bright = '#1f4ca6'
+  colors.purple = '#723eb8'
+  colors.mauve = '#8139b0'
+  colors.lavender = '#4d4db8'
+  colors.pink = '#ad3482'
+  colors.flamingo = '#a8434a'
+  colors.rosewater = '#96514b'
+  colors.terminal_black = '#cfd5e6'
+
+  colors.git = {
+    add = colors.green,
+    change = colors.primary_fg,
+    delete = colors.red,
+  }
+
+  colors.diag = {
+    error = colors.red,
+    warn = colors.yellow,
+    info = colors.primary_fg,
+    hint = colors.teal,
+    bg_error = blend(colors.red, 0.14, colors.bg),
+    bg_warn = blend(colors.yellow, 0.14, colors.bg),
+    bg_info = blend(colors.primary_fg, 0.14, colors.bg),
+    bg_hint = blend(colors.teal, 0.14, colors.bg),
+  }
+
+  colors.diff = {
+    add = blend(colors.git.add, 0.16, colors.bg),
+    change = blend(colors.git.change, 0.15, colors.bg),
+    delete = blend(colors.git.delete, 0.16, colors.bg),
+    text = blend(colors.git.change, 0.28, colors.bg),
+  }
+
+  colors.on = compute_badges(colors, false)
   return colors
+end
+
+---@param palette table
+---@param variant "dark" | "light"
+---@return theme.Palette
+local function normalize(palette, variant)
+  local is_dark = (palette.mode or variant) == 'dark'
+  palette.mode = palette.mode or variant
+  palette.primary_fg = palette.primary_fg or palette.primary
+  palette.terminal_bg = palette.terminal_bg or palette.bg
+  palette.on_primary = palette.on_primary
+    or best_on(palette.primary, '#18181c', '#f4f4f8')
+  palette.secondary = palette.secondary or palette.blue or palette.primary
+  palette.on_secondary = palette.on_secondary
+    or best_on(palette.secondary, '#18181c', '#f4f4f8')
+  palette.tertiary = palette.tertiary or palette.teal or palette.primary
+  palette.on_tertiary = palette.on_tertiary
+    or best_on(palette.tertiary, '#18181c', '#f4f4f8')
+  palette.on_selection = palette.on_selection or palette.fg
+  palette.on_search = palette.on_search or palette.fg
+  palette.bg_inc_search = palette.bg_inc_search or palette.primary
+  palette.on_inc_search = palette.on_inc_search or palette.on_primary
+  palette.outline = palette.outline or palette.border
+
+  if type(palette.float) ~= 'table' then
+    palette.float = {
+      bg = palette.bg_dim,
+      fg = palette.fg,
+      border = palette.border,
+      border_highlight = palette.border_highlight,
+    }
+  else
+    palette.float.border_highlight = palette.float.border_highlight
+      or palette.border_highlight
+  end
+
+  if type(palette.on) ~= 'table' then
+    palette.on = compute_badges(palette, is_dark)
+  else
+    local fallback = compute_badges(palette, is_dark)
+    for k, v in pairs(fallback) do
+      if not palette.on[k] then
+        palette.on[k] = v
+      end
+    end
+  end
+
+  return palette
 end
 
 return {
   dark = dark,
   light = generate_light(dark),
+  normalize = normalize,
 }

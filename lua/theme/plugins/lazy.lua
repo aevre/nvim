@@ -10,25 +10,29 @@ function M.get(palette, opts)
   local float_bg = opts.transparent and 'NONE'
     or (palette.float and palette.float.bg or palette.bg_dim)
   local primary = palette.primary or palette.blue
-  local border_fg = palette.border_highlight or palette.fg_gutter
+  local primary_fg = palette.primary_fg or primary
+  local on_primary = palette.on_primary or palette.bg
+  local border_fg = opts.transparent
+      and (palette.border_highlight or palette.outline or palette.border)
+    or (palette.border_highlight or palette.fg_gutter)
 
   return {
     LazyNormal = { fg = palette.fg, bg = float_bg },
     LazyBorder = { fg = border_fg, bg = float_bg },
-    LazyTitle = { fg = primary, bg = float_bg, bold = true },
+    LazyTitle = { fg = primary_fg, bg = float_bg, bold = true },
 
-    LazyProgressDone = { fg = primary or palette.purple, bold = true },
+    LazyProgressDone = { fg = primary_fg, bold = true },
     LazyProgressTodo = {
       fg = palette.fg_gutter or palette.fg_dark,
       bold = true,
     },
 
     LazyButton = { fg = palette.fg, bg = palette.bg_highlight },
-    LazyButtonActive = { fg = palette.bg, bg = primary, bold = true },
+    LazyButtonActive = { fg = on_primary, bg = primary, bold = true },
     LazySpecial = { fg = palette.teal or palette.cyan },
 
-    LazyH1 = { fg = palette.bg, bg = primary, bold = true },
-    LazyH2 = { fg = primary, bold = true },
+    LazyH1 = { fg = on_primary, bg = primary, bold = true },
+    LazyH2 = { fg = primary_fg, bold = true },
     LazyProp = { fg = palette.fg_muted or palette.comment },
     LazyValue = { fg = palette.green or palette.teal },
     LazyComment = { fg = palette.fg_muted or palette.comment, italic = true },

@@ -20,6 +20,6 @@ return {
     return string.rep(' ', width) .. self.separator
   end,
   hl = function(self)
-    return { fg = self.palette.fg_gutter, bg = self.palette.bg_dim }
+    return { fg = self.palette.fg_gutter, bg = self.tab_inactive_bg }
   end,
 }

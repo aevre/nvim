@@ -28,7 +28,7 @@ Basic requirements:
 
 | Dependency                                | Purpose                                                                                         |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Neovim 0.13, Git                         | Editor, plugin installation, and Git features                                                   |
+| Neovim 0.13, Git                          | Editor, plugin installation, and Git features                                                   |
 | `zsh`; `nu` on Windows                    | The explicitly configured shell; `$SHELL` is not used directly                                  |
 | `rg`, `fzf`                               | Text search, pickers, and ripgrep completion source                                             |
 | C toolchain, `tree-sitter` CLI            | Building Treesitter parsers; the CLI is in Mason's extra package list                           |
@@ -96,7 +96,7 @@ Startup order: theme → options → filetype detection → autocmds → keymaps
 - Global keys: [lua/config/keymaps/](lua/config/keymaps/). Plugin keys usually live in their own specs.
 - Add or adjust languages: see the [toolchain guide](docs/toolchain.md); `<leader>cL` opens a definition directly.
 - LSP parameters: [lsp/](lsp/). A file's presence does not enable a server: the language declaration, installation, and root conditions must also be satisfied.
-- Theme: [lua/theme/](lua/theme/) and [palette.json](palette.json). Startup applies the local theme directly; it does not run `colorscheme tokyonight`. `:TransparentToggle` toggles and persists transparency.
+- Theme: [lua/theme/](lua/theme/) and [palette.json](palette.json) (see [theme & feature notes](docs/configuration.md#filetypes-and-theme)). Startup applies the local theme directly; it does not run `colorscheme tokyonight`. `:TransparentToggle` toggles and persists transparency, and `SIGUSR1` reloads `palette.json` with `User ThemeApply`.
 - Local plugin development: set `NVIM_PLUGIN_MODE=dev` to load the nine personal plugins (`win`, `animate`, `scroll`, `terminal`, `lazygit`, `notify`, `cmdline`, `autosave`, `session`) from `~/Projects/lib`; unset it or use another value to load their Codeberg repositories. `NVIM_DEV_DIR` remains Lazy's separate generic local-plugin matcher.
 
 Use `:Lazy update` to update plugins, or `:Lazy restore` to restore versions from the committed lockfile. `<leader>pu` calls native Neovim `vim.pack.update()`; it does not update Lazy-managed plugins.

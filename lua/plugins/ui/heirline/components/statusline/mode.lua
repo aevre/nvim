@@ -50,17 +50,17 @@ return {
   {
     provider = '',
     hl = function(self)
-      return { fg = self.mode_colors[self.mode_key], bg = 'NONE' }
+      return { fg = self.mode_colors[self.mode_key], bg = self.bar_bg }
     end,
   },
   -- Mode 文本
   {
     provider = function(self)
-      return '%1(' .. self.mode_names[self.mode] .. '%)'
+      return '%1(' .. (self.mode_names[self.mode] or self.mode) .. '%)'
     end,
     hl = function(self)
       return {
-        fg = self.palette.bg,
+        fg = self.mode_on_colors[self.mode_key],
         bg = self.mode_colors[self.mode_key],
         bold = true,
       }
@@ -73,18 +73,18 @@ return {
     hl = function(self)
       return {
         fg = self.mode_colors[self.mode_key],
-        bg = self.palette.bg_highlight,
+        bg = self.pill_bg,
       }
     end,
   },
-  -- 情况 B: 无 Branch 时，直接收尾过渡到透明背景
+  -- 情况 B: 无 Branch 时，直接收尾过渡到状态栏背景
   {
     condition = function()
       return not has_branch()
     end,
     provider = '',
     hl = function(self)
-      return { fg = self.mode_colors[self.mode_key], bg = 'NONE' }
+      return { fg = self.mode_colors[self.mode_key], bg = self.bar_bg }
     end,
   },
   update = {

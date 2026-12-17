@@ -6,15 +6,19 @@ M.url = 'https://github.com/Saghen/blink.cmp'
 ---@param opts theme.Options
 ---@return ThemeHighlightGroups
 function M.get(palette, opts)
+  opts = opts or {}
   local float_bg = opts.transparent and 'NONE'
-    or (palette.bg_highlight or palette.bg_dim)
-  local primary = palette.primary or palette.blue
+    or (palette.float and palette.float.bg or palette.bg_dim)
+  local primary = palette.primary_fg or palette.primary or palette.blue
   local primary_bright = palette.primary_bright or primary
+  local border_fg = palette.border_highlight
+    or palette.outline
+    or palette.border
 
   local ret = {
     BlinkCmpMenu = { fg = palette.fg, bg = float_bg },
     BlinkCmpMenuBorder = {
-      fg = palette.border_highlight or palette.border,
+      fg = border_fg,
       bg = float_bg,
     },
     BlinkCmpMenuSelection = {
@@ -29,23 +33,26 @@ function M.get(palette, opts)
     BlinkCmpLabelDescription = { fg = palette.fg_muted or palette.comment },
     BlinkCmpDoc = { fg = palette.fg, bg = float_bg },
     BlinkCmpDocBorder = {
-      fg = palette.border_highlight or palette.border,
+      fg = border_fg,
       bg = float_bg,
     },
-    BlinkCmpDocSeparator = { fg = palette.fg_gutter, bg = float_bg },
-    BlinkCmpDocCursorLine = { bg = palette.bg_highlight },
+    BlinkCmpDocSeparator = {
+      fg = palette.outline or palette.fg_gutter,
+      bg = float_bg,
+    },
+    BlinkCmpDocCursorLine = { bg = palette.cursor_line or palette.bg_highlight },
     BlinkCmpSignatureHelp = { fg = palette.fg, bg = float_bg },
     BlinkCmpSignatureHelpBorder = {
-      fg = palette.border_highlight or palette.border,
+      fg = border_fg,
       bg = float_bg,
     },
     BlinkCmpSignatureHelpActiveParameter = {
       fg = primary_bright,
-      bg = palette.bg_highlight,
+      bg = palette.selection or palette.bg_highlight,
       bold = true,
     },
     BlinkCmpGhostText = {
-      fg = palette.fg_gutter or palette.comment,
+      fg = palette.comment or palette.fg_gutter,
       italic = true,
     },
     BlinkCmpScrollBarThumb = { bg = palette.fg_gutter },

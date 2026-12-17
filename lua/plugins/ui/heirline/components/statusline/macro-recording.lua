@@ -12,7 +12,7 @@ return {
     {
       provider = ' 󰻃 ',
       hl = function(self)
-        return { fg = self.palette.pink }
+        return { fg = self.palette.pink, bg = self.bar_bg }
       end,
     },
     {
@@ -20,7 +20,11 @@ return {
         return self.reg_recording
       end,
       hl = function(self)
-        return { fg = self.palette.primary, bold = true }
+        return {
+          fg = self.palette.primary_fg or self.palette.primary,
+          bg = self.bar_bg,
+          bold = true,
+        }
       end,
     },
   },

@@ -45,32 +45,53 @@ end
 
 ---@param palettes theme.Palettes
 ---@param variant "dark" | "light"
+---@param json table
 ---@return theme.Palette
-local function resolve_palette(palettes, variant)
-  local json = read_json()
-
-  if not json then
-    return palettes[variant]
-  end
-
+local function resolve_palette_from_json(palettes, variant, json)
+  local resolved
   local has_variants = type(json.dark) == 'table' or type(json.light) == 'table'
 
   if has_variants then
     local override = json[variant]
 
     if type(override) ~= 'table' then
-      return palettes[variant]
+      resolved = vim.deepcopy(palettes[variant])
+    else
+      resolved = vim.tbl_deep_extend('force', palettes[variant], override)
     end
-    return vim.tbl_deep_extend('force', palettes[variant], override)
+  elseif json.mode == 'dark' or json.mode == 'light' then
+    local base = palettes[json.mode] or palettes[variant]
+    resolved = vim.tbl_deep_extend('force', base, json)
+  else
+    resolved = vim.tbl_deep_extend('force', palettes[variant], json)
   end
-  return vim.tbl_deep_extend('force', palettes[variant], json)
+
+  if type(palettes.normalize) == 'function' then
+    return palettes.normalize(resolved, variant)
+  end
+  return resolved
+end
+
+---@param palettes theme.Palettes
+---@param variant "dark" | "light"
+---@return theme.Palette
+local function resolve_with_fallback(palettes, variant)
+  local json = read_json()
+  if not json then
+    local base = vim.deepcopy(palettes[variant])
+    if type(palettes.normalize) == 'function' then
+      return palettes.normalize(base, variant)
+    end
+    return base
+  end
+  return resolve_palette_from_json(palettes, variant, json)
 end
 
 ---@return theme.Palette
 local function load_palette()
   local palettes = require('theme.palette')
   local variant = M.get_variant()
-  return resolve_palette(palettes, variant)
+  return resolve_with_fallback(palettes, variant)
 end
 
 function M.get_palette()

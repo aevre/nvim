@@ -21,8 +21,8 @@ return {
     end,
     hl = function(self)
       return {
-        fg = self.mode_colors[self.mode_key],
-        bg = self.palette.bg_highlight,
+        fg = self.mode_pill_fgs[self.mode_key],
+        bg = self.pill_bg,
         bold = true,
       }
     end,
@@ -31,7 +31,7 @@ return {
   {
     provider = '',
     hl = function(self)
-      return { fg = self.palette.bg_highlight, bg = 'NONE' }
+      return { fg = self.pill_bg, bg = self.bar_bg }
     end,
   },
 }

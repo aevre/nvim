@@ -78,7 +78,7 @@ local BufferBlock = {
 
   hl = function(self)
     return {
-      bg = self.is_active and self.palette.bg_highlight or self.palette.bg_dim,
+      bg = self.is_active and self.tab_active_bg or self.tab_inactive_bg,
       bold = self.is_active,
     }
   end,
@@ -110,12 +110,12 @@ local trunc_right_icon = (icons.bufferline and icons.bufferline.trunc_right)
 local BufferLine = utils.make_buflist(BufferBlock, {
   provider = ' ' .. trunc_left_icon,
   hl = function(self)
-    return { fg = self.palette.comment, bg = self.palette.bg_dim }
+    return { fg = self.palette.comment, bg = self.tab_inactive_bg }
   end,
 }, {
   provider = '%=' .. trunc_right_icon .. ' ',
   hl = function(self)
-    return { fg = self.palette.comment, bg = self.palette.bg_dim }
+    return { fg = self.palette.comment, bg = self.tab_inactive_bg }
   end,
 }, function()
   return buflist_cache
@@ -126,9 +126,10 @@ local Tabpage = {
     return '%' .. self.tabnr .. 'T ' .. self.tabpage .. ' %T'
   end,
   hl = function(self)
+    local primary_fg = self.palette.primary_fg or self.palette.primary
     return {
-      fg = self.is_active and self.palette.primary or self.palette.comment,
-      bg = self.is_active and self.palette.bg_highlight or self.palette.bg_dim,
+      fg = self.is_active and primary_fg or self.palette.comment,
+      bg = self.is_active and self.tab_active_bg or self.tab_inactive_bg,
       bold = self.is_active,
     }
   end,
@@ -137,7 +138,8 @@ local Tabpage = {
 local TabpageClose = {
   provider = '%999X ✗ %X',
   hl = function(self)
-    return { fg = self.palette.primary, bg = self.palette.bg_dim }
+    local primary_fg = self.palette.primary_fg or self.palette.primary
+    return { fg = primary_fg, bg = self.tab_inactive_bg }
   end,
 }
 
@@ -152,11 +154,19 @@ local TabPages = {
 
 return {
   init = function(self)
-    self.palette = require('theme').get_palette()
+    local theme = require('theme')
+    self.palette = theme.get_palette()
+    self.transparent = theme.opts.transparent == true
+    self.tab_inactive_bg = self.transparent and 'NONE' or self.palette.bg_dim
+    self.tab_active_bg = self.transparent and self.palette.selection
+      or self.palette.bg_highlight
     if vim.api.nvim_win_get_config(0).relative == '' and vim.bo.buflisted then
       last_active_buf = vim.api.nvim_get_current_buf()
     end
     self.active_buf = last_active_buf
+  end,
+  hl = function(self)
+    return { bg = self.tab_inactive_bg }
   end,
   tabline.Offset,
   BufferLine,

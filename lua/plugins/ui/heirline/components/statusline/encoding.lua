@@ -12,6 +12,9 @@ return {
     return ' ' .. get_enc() .. bomb .. ' '
   end,
   hl = function(self)
-    return { fg = self.palette.fg_muted or self.palette.fg_gutter }
+    return {
+      fg = self.palette.fg_muted or self.palette.fg_gutter,
+      bg = self.bar_bg,
+    }
   end,
 }

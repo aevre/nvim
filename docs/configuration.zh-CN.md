@@ -8,24 +8,24 @@
 
 Lazy 导入 `plugins` 以及 `coding`、`colorschemes`、`deps`、`editor`、`highlight`、`lsp`、`qol`、`ui` 分类。使用 `:Lazy` 查看插件状态。
 
-| 功能         | 当前实现与触发                                                                                                                                                    |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 搜索         | fzf-lua 启动加载，提供文件、grep、Git、LSP 与自定义 source                                                                                                        |
-| 文件浏览     | Oil 启动加载并接管默认 explorer；mini.files 由 `<leader>e` 触发；Oil 诊断与 Git 扩展按 `oil` filetype 加载                                                        |
-| 补全         | blink.cmp 在 `InsertEnter` / `CmdlineEnter` 加载，使用 LSP、原生 `vim.snippet`、path、buffer、ripgrep、Minuet 源                                                  |
-| 片段         | 原生 `vim.snippet` + friendly-snippets，另加载 `snippets/` 中的 VSCode 格式片段                                                                                   |
-| 编辑         | blink.pairs、mini.ai/jump/move/splitjoin/surround、ts-comments、ts-autotag 多在 `BufEdit` 加载；Dial 提供增减操作                                                 |
-| 跳转         | Flash 在 `VeryLazy` 加载；Treesitter textobjects 在 `BufEdit` 加载                                                                                                |
-| 格式化与检查 | Conform、nvim-lint 在 `BufEdit` 加载，工具关联由 toolchain 提供                                                                                                   |
-| Git          | mini.git 与 mini.diff 在 `BufEdit` 加载；CodeDiff 通过命令/快捷键加载；Lazygit 使用本地终端封装                                                                   |
-| 大纲与注释   | Aerial 通过 `<leader>cs` 加载；Neogen 通过命令/快捷键加载                                                                                                         |
-| 会话         | session.nvim 在 `BufReadPre` 加载；启用自动保存，关闭自动恢复与切换会话时保存；提供恢复、选择和手动保存键位                                                       |
-| 搜索替换     | grug-far 通过命令/快捷键加载                                                                                                                                      |
-| UI           | Alpha 在 `VimEnter`，Heirline 在 `UIEnter`；Incline、缩进线、Treesitter context 在 `BufEdit`                                                                      |
+| 功能         | 当前实现与触发                                                                                                                                 |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 搜索         | fzf-lua 启动加载，提供文件、grep、Git、LSP 与自定义 source                                                                                     |
+| 文件浏览     | Oil 启动加载并接管默认 explorer；mini.files 由 `<leader>e` 触发；Oil 诊断与 Git 扩展按 `oil` filetype 加载                                     |
+| 补全         | blink.cmp 在 `InsertEnter` / `CmdlineEnter` 加载，使用 LSP、原生 `vim.snippet`、path、buffer、ripgrep、Minuet 源                               |
+| 片段         | 原生 `vim.snippet` + friendly-snippets，另加载 `snippets/` 中的 VSCode 格式片段                                                                |
+| 编辑         | blink.pairs、mini.ai/jump/move/splitjoin/surround、ts-comments、ts-autotag 多在 `BufEdit` 加载；Dial 提供增减操作                              |
+| 跳转         | Flash 在 `VeryLazy` 加载；Treesitter textobjects 在 `BufEdit` 加载                                                                             |
+| 格式化与检查 | Conform、nvim-lint 在 `BufEdit` 加载，工具关联由 toolchain 提供                                                                                |
+| Git          | mini.git 与 mini.diff 在 `BufEdit` 加载；CodeDiff 通过命令/快捷键加载；Lazygit 使用本地终端封装                                                |
+| 大纲与注释   | Aerial 通过 `<leader>cs` 加载；Neogen 通过命令/快捷键加载                                                                                      |
+| 会话         | session.nvim 在 `BufReadPre` 加载；启用自动保存，关闭自动恢复与切换会话时保存；提供恢复、选择和手动保存键位                                    |
+| 搜索替换     | grug-far 通过命令/快捷键加载                                                                                                                   |
+| UI           | Alpha 在 `VimEnter`，Heirline 在 `UIEnter`；Incline、缩进线、Treesitter context 在 `BufEdit`                                                   |
 | 消息与诊断   | `lib.cmdline` 与 `lib.notify` 在启动时接管命令行、消息界面、通知和 LSP 进度；tiny-inline-diagnostic 在 `LspAttach` 加载并关闭原生 virtual text |
-| 其他         | Which-key 在 `VeryLazy`，Yanky 和 Screenkey 由键位触发；WakaTime 在 `BufEdit`                                                                                     |
-| HTTP         | nvim-http-client 通过 `VeryLazy`、`http/rest` 或快捷键加载；向上查找 `http-client.env.json`                                                                       |
-| AI           | Luma 在 `BufReadPost` 从本地 `~/Projects/lib/luma.nvim` 加载；Minuet 是 blink.cmp 的依赖                                                                          |
+| 其他         | Which-key 在 `VeryLazy`，Yanky 和 Screenkey 由键位触发；WakaTime 在 `BufEdit`                                                                  |
+| HTTP         | nvim-http-client 通过 `VeryLazy`、`http/rest` 或快捷键加载；向上查找 `http-client.env.json`                                                    |
+| AI           | Luma 在 `BufReadPost` 从本地 `~/Projects/lib/luma.nvim` 加载；Minuet 是 blink.cmp 的依赖                                                       |
 
 明确禁用的 spec：persistence.nvim、noice.nvim、nvim-notify、refactoring.nvim、mini.pairs、rainbow-delimiters.nvim、tiny-cmdline.nvim、transparent.nvim、mini.clue、neoscroll.nvim、snacks.nvim、treesitter-parser-registry。`lspconfig.lua` 返回空表，当前不使用 nvim-lspconfig 插件配置 LSP。透明效果来自本地主题模块，与禁用的 transparent.nvim 无关。
 
@@ -47,7 +47,7 @@ Lazy 导入 `plugins` 以及 `coding`、`colorschemes`、`deps`、`editor`、`hi
   "**/app/**/not-found.tsx": "${dirname(1)}/${dirname} - not-found.tsx",
   "**/app/**/template.tsx": "${dirname(1)}/${dirname} - template.tsx",
   "**/app/**/default.tsx": "${dirname(1)}/${dirname} - default.tsx",
-  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts"
+  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts",
 }
 ```
 
@@ -98,7 +98,7 @@ Minuet 和 Luma 使用 OpenRouter 的 `nvidia/nemotron-3.5-lightning:free` 模�
 
 自动命令将 `*.env` / `.env.*` 设为 `sh`，`*.ejs` / `*.ejs.t` 设为 `embedded_template`，`*.code-snippets` 设为 `json`。JSON/JSONC 不隐藏文本；多个特殊窗口注册 `q` 关闭并从 buffer 列表隐藏。`FileType` 时移除 `formatoptions` 的 `c/r/o`，关闭注释自动排版和续写。
 
-主题从 `lua/theme/palette.lua` 取得基础颜色，并合并 `palette.json`；默认 `variant = "auto"` 跟随 `background`。透明状态统一由 `stdpath('data')/transparent` 标记文件持久化：终端通过主题高亮移除背景色，Neovide 保留主题背景色并在配置的 `g.neovide_opacity` 与 `1.0` 之间切换。`:TransparentToggle` 无论在哪个前端执行都会更新同一状态；SIGUSR1 会重新读取该状态并应用。
+主题从 `lua/theme/palette.lua` 取得基础颜色，并合并 `palette.json`（文件缺失或字段缺省时自动回退到内置 `dark`/`light` 并补齐派生字段）；默认 `variant = "auto"` 跟随 `background`（存在单模式 `mode` 字段时以对应模式为基准）。由 Noctalia（`~/.config/noctalia/templates/nvim/`）驱动时，模板传入 Material 角色（`primary`、`surface`、`on_surface`、`secondary`、`tertiary`、`error`、容器/边框色）以及 `terminal_background` 和 `mode`，在保留原始 `primary` HEX 的同时对正文、语法和交互配对执行对比度校准（`>= 4.5:1`），并避开与 `terminal_background` 完全逐字节相等以保证 Kitty 下不透明模式生效。透明状态统一由 `stdpath('data')/transparent` 标记文件持久化：终端透明模式下将编辑区、浮窗、补全菜单、状态栏与标签栏底面设为 `NONE`，保留选区/搜索/diff/诊断底色及边框边界，Neovide 则保留主题背景色并在配置的 `g.neovide_opacity` 与 `1.0` 之间切换。`:TransparentToggle` 无论在哪个前端执行都会更新同一状态；SIGUSR1 会重新读取并触发 `User ThemeApply` 刷新 Heirline 与相关消费者。
 
 ## 排错
 
