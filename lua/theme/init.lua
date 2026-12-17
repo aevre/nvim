@@ -17,10 +17,13 @@ M.opts = {
 
 ---@return "dark" | "light"
 function M.get_variant()
-  if M.opts.variant == 'auto' then
-    return vim.o.background
+  if M.opts.variant == 'light' then
+    return 'light'
   end
-  return M.opts.variant
+  if M.opts.variant == 'dark' then
+    return 'dark'
+  end
+  return vim.o.background == 'light' and 'light' or 'dark'
 end
 
 ---@return theme.Palettes|theme.Palette|nil
