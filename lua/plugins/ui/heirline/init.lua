@@ -15,12 +15,14 @@ return {
   config = function(_, opts)
     require('heirline').setup(opts)
 
-    -- vim.api.nvim_create_autocmd("ColorScheme", {
-    -- 	callback = function()
-    -- 		vim.schedule(function()
-    -- 			require("heirline.utils").on_colorscheme()
-    -- 		end)
-    -- 	end,
-    -- })
+    vim.api.nvim_create_autocmd('User', {
+      group = vim.api.nvim_create_augroup('theme_heirline', { clear = true }),
+      pattern = 'ThemeApply',
+      callback = function()
+        vim.schedule(function()
+          require('heirline.utils').on_colorscheme()
+        end)
+      end,
+    })
   end,
 }

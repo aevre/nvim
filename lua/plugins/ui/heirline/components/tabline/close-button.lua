@@ -5,9 +5,10 @@ return {
     return modified and ' ● ' or ' ✗ '
   end,
   hl = function(self)
+    local primary_fg = self.palette.primary_fg or self.palette.primary
     return {
-      fg = self.is_active and self.palette.primary or self.palette.comment,
-      bg = self.is_active and self.palette.bg_highlight or self.palette.bg_dim,
+      fg = self.is_active and primary_fg or self.palette.comment,
+      bg = self.is_active and self.tab_active_bg or self.tab_inactive_bg,
       bold = self.is_active or self.is_visible,
     }
   end,

@@ -15,7 +15,7 @@ return {
       return self.filename
     end,
     hl = function(self)
-      return { italic = true, fg = self.palette.fg }
+      return { italic = true, fg = self.palette.fg, bg = self.bar_bg }
     end,
   },
 }

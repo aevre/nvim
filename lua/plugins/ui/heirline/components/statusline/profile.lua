@@ -21,7 +21,12 @@ return {
       return command
     end,
     hl = function(self)
-      return { fg = self.palette.primary_bright or self.palette.pink }
+      return {
+        fg = self.palette.primary_bright
+          or self.palette.primary_fg
+          or self.palette.pink,
+        bg = self.bar_bg,
+      }
     end,
   },
   { provider = ' ' },

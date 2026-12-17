@@ -8,24 +8,24 @@
 
 Lazy imports `plugins` and the `coding`, `colorschemes`, `deps`, `editor`, `highlight`, `lsp`, `qol`, and `ui` categories. Use `:Lazy` to view plugin status.
 
-| Feature                            | Current implementation and trigger                                                                                                                                                                              |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Search                             | fzf-lua loads at startup and provides file, grep, Git, LSP, and custom sources                                                                                                                                  |
-| File browsing                      | Oil loads at startup and takes over as the default explorer; mini.files is triggered by `<leader>e`; Oil diagnostics and Git extensions load for the `oil` filetype                                             |
-| Completion                         | blink.cmp loads on `InsertEnter` / `CmdlineEnter`, using LSP, native `vim.snippet`, path, buffer, ripgrep, and Minuet sources                                                                                   |
-| Snippets                           | Native `vim.snippet` + friendly-snippets, plus VSCode-style snippets from `snippets/`                                                                                                                           |
-| Editing                            | blink.pairs, mini.ai/jump/move/splitjoin/surround, ts-comments, and ts-autotag mostly load on `BufEdit`; Dial provides increment/decrement operations                                                           |
-| Navigation                         | Flash loads on `VeryLazy`; Treesitter textobjects load on `BufEdit`                                                                                                                                             |
-| Formatting and linting             | Conform and nvim-lint load on `BufEdit`, with tool associations supplied by toolchain                                                                                                                           |
-| Git                                | mini.git and mini.diff load on `BufEdit`; CodeDiff loads through commands/keymaps; Lazygit uses a local terminal wrapper                                                                                        |
-| Outline and documentation comments | Aerial loads through `<leader>cs`; Neogen loads through commands/keymaps                                                                                                                                        |
-| Sessions                           | session.nvim loads on `BufReadPre`; autosave is enabled, automatic restoration and saving on session switch are disabled; keymaps restore, select, or save sessions                                             |
-| Search and replace                 | grug-far loads through commands/keymaps                                                                                                                                                                         |
-| UI                                 | Alpha loads on `VimEnter`, Heirline on `UIEnter`; Incline, indent guides, and Treesitter context load on `BufEdit`                                                                                              |
+| Feature                            | Current implementation and trigger                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search                             | fzf-lua loads at startup and provides file, grep, Git, LSP, and custom sources                                                                                                            |
+| File browsing                      | Oil loads at startup and takes over as the default explorer; mini.files is triggered by `<leader>e`; Oil diagnostics and Git extensions load for the `oil` filetype                       |
+| Completion                         | blink.cmp loads on `InsertEnter` / `CmdlineEnter`, using LSP, native `vim.snippet`, path, buffer, ripgrep, and Minuet sources                                                             |
+| Snippets                           | Native `vim.snippet` + friendly-snippets, plus VSCode-style snippets from `snippets/`                                                                                                     |
+| Editing                            | blink.pairs, mini.ai/jump/move/splitjoin/surround, ts-comments, and ts-autotag mostly load on `BufEdit`; Dial provides increment/decrement operations                                     |
+| Navigation                         | Flash loads on `VeryLazy`; Treesitter textobjects load on `BufEdit`                                                                                                                       |
+| Formatting and linting             | Conform and nvim-lint load on `BufEdit`, with tool associations supplied by toolchain                                                                                                     |
+| Git                                | mini.git and mini.diff load on `BufEdit`; CodeDiff loads through commands/keymaps; Lazygit uses a local terminal wrapper                                                                  |
+| Outline and documentation comments | Aerial loads through `<leader>cs`; Neogen loads through commands/keymaps                                                                                                                  |
+| Sessions                           | session.nvim loads on `BufReadPre`; autosave is enabled, automatic restoration and saving on session switch are disabled; keymaps restore, select, or save sessions                       |
+| Search and replace                 | grug-far loads through commands/keymaps                                                                                                                                                   |
+| UI                                 | Alpha loads on `VimEnter`, Heirline on `UIEnter`; Incline, indent guides, and Treesitter context load on `BufEdit`                                                                        |
 | Messages and diagnostics           | `lib.cmdline` and `lib.notify` handle command-line UI, messages, notifications, and LSP progress at startup; tiny-inline-diagnostic loads on `LspAttach` and disables native virtual text |
-| Other                              | Which-key loads on `VeryLazy`; Yanky and Screenkey are triggered by keymaps; WakaTime loads on `BufEdit`                                                                                                        |
-| HTTP                               | nvim-http-client loads through `VeryLazy`, `http/rest`, or keymaps; it searches upward for `http-client.env.json`                                                                                               |
-| AI                                 | Luma loads from the local `~/Projects/lib/luma.nvim` checkout on `BufReadPost`; Minuet is a dependency of blink.cmp                                                                                             |
+| Other                              | Which-key loads on `VeryLazy`; Yanky and Screenkey are triggered by keymaps; WakaTime loads on `BufEdit`                                                                                  |
+| HTTP                               | nvim-http-client loads through `VeryLazy`, `http/rest`, or keymaps; it searches upward for `http-client.env.json`                                                                         |
+| AI                                 | Luma loads from the local `~/Projects/lib/luma.nvim` checkout on `BufReadPost`; Minuet is a dependency of blink.cmp                                                                       |
 
 Explicitly disabled specs: persistence.nvim, noice.nvim, nvim-notify, refactoring.nvim, mini.pairs, rainbow-delimiters.nvim, tiny-cmdline.nvim, transparent.nvim, mini.clue, neoscroll.nvim, snacks.nvim, and treesitter-parser-registry. `lspconfig.lua` returns an empty table; LSP is currently configured without the nvim-lspconfig plugin. Transparency comes from the local theme module and is unrelated to the disabled transparent.nvim.
 
@@ -47,7 +47,7 @@ Save the following as `.nvim/tab-labels.jsonc` in a Next.js project.
   "**/app/**/not-found.tsx": "${dirname(1)}/${dirname} - not-found.tsx",
   "**/app/**/template.tsx": "${dirname(1)}/${dirname} - template.tsx",
   "**/app/**/default.tsx": "${dirname(1)}/${dirname} - default.tsx",
-  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts"
+  "**/app/**/route.ts": "${dirname(1)}/${dirname} - route.ts",
 }
 ```
 
@@ -98,7 +98,7 @@ Minuet and Luma use OpenRouter's `nvidia/nemotron-3.5-lightning:free` model. Lum
 
 Autocommands set `*.env` / `.env.*` to `sh`, `*.ejs` / `*.ejs.t` to `embedded_template`, and `*.code-snippets` to `json`. JSON/JSONC do not conceal text. Several special windows register `q` to close them and are hidden from the buffer list. On `FileType`, `c/r/o` are removed from `formatoptions`, disabling automatic comment formatting and continuation.
 
-The theme gets its base colors from `lua/theme/palette.lua` and merges in `palette.json`; the default `variant = "auto"` follows `background`. Transparency has one persisted state in `stdpath('data')/transparent`: terminals remove theme background highlights, while Neovide keeps the theme background and switches between the configured `g.neovide_opacity` and `1.0`. `:TransparentToggle` updates the same state from either frontend, and SIGUSR1 reloads and applies it.
+The theme gets its base colors from `lua/theme/palette.lua` and merges in `palette.json` (falling back to the matching built-in `dark`/`light` palette and normalizing missing optional fields); the default `variant = "auto"` follows `background` (or `palette.json`'s `mode` when present). When fed by Noctalia (`~/.config/noctalia/templates/nvim/`), the template passes Material roles (`primary`, `surface`, `on_surface`, `secondary`, `tertiary`, `error`, containers, outlines) plus `terminal_background` and `mode` while preserving the raw `primary` HEX, enforcing contrast targets (`>= 4.5:1` for text/syntax/interactive pairs) and avoiding byte-exact `terminal_background` collisions so opaque mode stays solid in Kitty. Transparency has one persisted state in `stdpath('data')/transparent`: terminals remove background highlights across editor, float, popup menu, statusline, and tabline surfaces (`NONE`) while keeping explicit selection/search/diff/diagnostic fills and borders, whereas Neovide keeps the theme background and switches between the configured `g.neovide_opacity` and `1.0`. `:TransparentToggle` updates the same state from either frontend, and SIGUSR1 reloads and applies it (`User ThemeApply` refreshes Heirline and external consumers).
 
 ## Troubleshooting
 

@@ -9,7 +9,19 @@ function M.setup(palette, transparent)
   local bg_highlight = transparent and 'NONE' or palette.bg_highlight
 
   local float_bg = transparent and 'NONE' or palette.float.bg
-  local float_border = palette.float.border
+  local float_border = transparent and (palette.outline or palette.float.border)
+    or palette.float.border
+  local win_border = transparent and (palette.outline or palette.border)
+    or palette.border
+
+  local primary_fg = palette.primary_fg or palette.primary
+  local primary_bright = palette.primary_bright or primary_fg
+  local on_primary = palette.on_primary or palette.bg
+  local on_search = palette.on_search or palette.fg
+  local bg_inc_search = palette.bg_inc_search or palette.primary
+  local on_inc_search = palette.on_inc_search or on_primary
+  local on_yellow = (palette.on and palette.on.yellow) or on_primary
+  local tab_sel_bg = transparent and palette.selection or bg_highlight
 
   local groups = {
     -----------------------------------------------------------------------
@@ -19,26 +31,29 @@ function M.setup(palette, transparent)
     NormalNC = { fg = palette.fg, bg = bg },
     NormalFloat = { fg = palette.float.fg, bg = float_bg },
     FloatBorder = { fg = float_border, bg = float_bg },
-    FloatTitle = { fg = palette.primary_bright, bg = float_bg, bold = true },
+    FloatTitle = { fg = primary_bright, bg = float_bg, bold = true },
     FloatFooter = { fg = palette.fg_muted, bg = float_bg },
 
     EndOfBuffer = { fg = palette.bg, bg = bg },
     SignColumn = { fg = palette.fg_gutter, bg = bg },
-    Cursor = { fg = palette.bg, bg = palette.primary_bright },
-    TermCursor = { fg = palette.bg, bg = palette.primary_bright },
+    Cursor = { fg = on_primary, bg = primary_bright },
+    TermCursor = { fg = on_primary, bg = primary_bright },
     CursorLine = { bg = palette.cursor_line },
     CursorColumn = { bg = palette.cursor_line },
+    ColorColumn = { bg = palette.cursor_line },
 
     LineNr = { fg = palette.fg_gutter, bg = bg },
-    CursorLineNr = { fg = palette.primary_bright, bg = bg, bold = true },
+    CursorLineNr = { fg = primary_bright, bg = bg, bold = true },
+    CursorLineFold = { fg = primary_bright, bg = bg },
+    CursorLineSign = { fg = primary_bright, bg = bg },
     LineNrAbove = { fg = palette.fg_gutter },
     LineNrBelow = { fg = palette.fg_gutter },
 
     FoldColumn = { fg = palette.fg_gutter, bg = bg },
     Folded = { fg = palette.fg_muted, bg = bg_dim },
 
-    WinSeparator = { fg = palette.border, bg = bg },
-    VertSplit = { fg = palette.border, bg = bg },
+    WinSeparator = { fg = win_border, bg = bg },
+    VertSplit = { fg = win_border, bg = bg },
 
     -----------------------------------------------------------------------
     -- UI Controls & Selection
@@ -46,20 +61,21 @@ function M.setup(palette, transparent)
     Visual = { bg = palette.selection },
     VisualNOS = { bg = palette.selection },
 
-    Search = { fg = palette.fg, bg = palette.bg_search },
-    IncSearch = { fg = palette.bg, bg = palette.primary, bold = true },
+    Search = { fg = on_search, bg = palette.bg_search },
+    IncSearch = { fg = on_inc_search, bg = bg_inc_search, bold = true },
     CurSearch = { link = 'IncSearch' },
+    Substitute = { fg = on_inc_search, bg = bg_inc_search, bold = true },
 
     MatchParen = {
-      fg = palette.primary_bright,
+      fg = primary_bright,
       bg = palette.bg_highlight,
       bold = true,
     },
-    Directory = { fg = palette.primary, bold = true },
-    Title = { fg = palette.primary_bright, bold = true },
-    Question = { fg = palette.primary },
-    MoreMsg = { fg = palette.primary },
-    ModeMsg = { fg = palette.primary_bright, bold = true },
+    Directory = { fg = primary_fg, bold = true },
+    Title = { fg = primary_bright, bold = true },
+    Question = { fg = primary_fg },
+    MoreMsg = { fg = primary_fg },
+    ModeMsg = { fg = primary_bright, bold = true },
     WarningMsg = { fg = palette.diag.warn, bold = true },
     ErrorMsg = { fg = palette.diag.error, bold = true },
 
@@ -68,19 +84,25 @@ function M.setup(palette, transparent)
     Whitespace = { fg = palette.fg_gutter },
     Conceal = { fg = palette.fg_muted },
 
-    WildMenu = { fg = palette.fg, bg = palette.bg_highlight },
+    WildMenu = { fg = palette.fg, bg = palette.selection },
 
     -----------------------------------------------------------------------
     -- Popup Menu (Pmenu)
     -----------------------------------------------------------------------
-    Pmenu = { fg = palette.fg, bg = bg_dim },
+    Pmenu = { fg = palette.fg, bg = float_bg },
     PmenuSel = {
-      fg = palette.primary_bright,
+      fg = primary_bright,
       bg = palette.selection,
       bold = true,
     },
-    PmenuSbar = { bg = palette.bg_highlight },
-    PmenuThumb = { bg = palette.fg_muted },
+    PmenuKind = { fg = palette.teal, bg = float_bg },
+    PmenuKindSel = { fg = primary_bright, bg = palette.selection, bold = true },
+    PmenuExtra = { fg = palette.fg_muted, bg = float_bg },
+    PmenuExtraSel = { fg = palette.fg, bg = palette.selection },
+    PmenuMatch = { fg = primary_bright, bold = true },
+    PmenuMatchSel = { fg = primary_bright, bg = palette.selection, bold = true },
+    PmenuSbar = { bg = float_bg },
+    PmenuThumb = { bg = palette.fg_gutter },
 
     -----------------------------------------------------------------------
     -- Tabline / Statusline
@@ -89,10 +111,10 @@ function M.setup(palette, transparent)
     StatusLineNC = { fg = palette.fg_muted, bg = bg_deep },
     TabLine = { fg = palette.fg_muted, bg = bg_dim },
     TabLineFill = { bg = bg_dim },
-    TabLineSel = { fg = palette.primary_bright, bg = bg_highlight, bold = true },
+    TabLineSel = { fg = primary_bright, bg = tab_sel_bg, bold = true },
 
-    WinBar = { fg = palette.rosewater, bg = bg },
-    WinBarNC = { fg = palette.fg_muted, bg = bg },
+    WinBar = { fg = palette.fg_muted, bg = bg, bold = true },
+    WinBarNC = { fg = palette.fg_gutter, bg = bg },
 
     -----------------------------------------------------------------------
     -- Syntax Highlighting (Standard Vim Fallback)
@@ -108,7 +130,7 @@ function M.setup(palette, transparent)
     Boolean = { fg = palette.peach, bold = true },
     Float = { fg = palette.peach },
 
-    Identifier = { fg = palette.primary },
+    Identifier = { fg = palette.fg },
     Function = { fg = palette.blue, bold = true },
     Statement = { fg = palette.purple },
     Conditional = { fg = palette.purple, italic = true, bold = true },
@@ -129,12 +151,13 @@ function M.setup(palette, transparent)
     Structure = { fg = palette.yellow },
     Typedef = { fg = palette.yellow, bold = true },
 
-    Special = { fg = palette.primary_bright },
+    Special = { fg = primary_bright },
+    SpecialChar = { fg = palette.teal, bold = true },
     SpecialComment = { fg = palette.comment },
     Delimiter = { fg = palette.fg_muted },
 
     Underlined = { underline = true },
-    Todo = { fg = palette.bg, bg = palette.yellow, bold = true },
+    Todo = { fg = on_yellow, bg = palette.yellow, bold = true },
 
     -----------------------------------------------------------------------
     -- Diagnostics
@@ -143,7 +166,13 @@ function M.setup(palette, transparent)
     DiagnosticWarn = { fg = palette.diag.warn },
     DiagnosticInfo = { fg = palette.diag.info },
     DiagnosticHint = { fg = palette.diag.hint },
+    DiagnosticOk = { fg = palette.green },
     DiagnosticUnnecessary = { fg = palette.fg_gutter },
+
+    DiagnosticFloatingError = { fg = palette.diag.error, bg = float_bg },
+    DiagnosticFloatingWarn = { fg = palette.diag.warn, bg = float_bg },
+    DiagnosticFloatingInfo = { fg = palette.diag.info, bg = float_bg },
+    DiagnosticFloatingHint = { fg = palette.diag.hint, bg = float_bg },
 
     DiagnosticUnderlineError = { undercurl = true, sp = palette.diag.error },
     DiagnosticUnderlineWarn = { undercurl = true, sp = palette.diag.warn },
@@ -162,7 +191,10 @@ function M.setup(palette, transparent)
       fg = palette.diag.info,
       bg = palette.diag.bg_info,
     },
-    DiagnosticVirtualTextHint = { fg = palette.diag.hint },
+    DiagnosticVirtualTextHint = {
+      fg = palette.diag.hint,
+      bg = palette.diag.bg_hint,
+    },
 
     -----------------------------------------------------------------------
     -- LSP
@@ -171,8 +203,8 @@ function M.setup(palette, transparent)
     LspReferenceRead = { bg = palette.bg_highlight },
     LspReferenceWrite = { bg = palette.bg_highlight },
     LspSignatureActiveParameter = {
-      fg = palette.primary_bright,
-      bg = palette.bg_highlight,
+      fg = primary_bright,
+      bg = palette.selection,
       bold = true,
     },
     LspCodeLens = { fg = palette.comment },
@@ -193,9 +225,9 @@ function M.setup(palette, transparent)
     -----------------------------------------------------------------------
     -- Misc & Health
     -----------------------------------------------------------------------
-    helpCommand = { fg = palette.primary_bright, bg = palette.terminal_black },
+    helpCommand = { fg = primary_bright, bg = palette.terminal_black },
     helpExample = { fg = palette.comment },
-    qfFileName = { fg = palette.primary },
+    qfFileName = { fg = primary_fg },
     qfLineNr = { fg = palette.fg_gutter },
     healthError = { fg = palette.diag.error },
     healthSuccess = { fg = palette.green },
@@ -208,9 +240,22 @@ function M.setup(palette, transparent)
     vim.api.nvim_set_hl(0, name, opts)
   end
 
-  vim.g.terminal_color_1 = palette.git.delete
-  vim.g.terminal_color_2 = palette.git.add
-  vim.g.terminal_color_3 = palette.git.change
+  vim.g.terminal_color_0 = palette.terminal_black
+  vim.g.terminal_color_1 = palette.red
+  vim.g.terminal_color_2 = palette.green
+  vim.g.terminal_color_3 = palette.yellow
+  vim.g.terminal_color_4 = palette.blue
+  vim.g.terminal_color_5 = palette.purple
+  vim.g.terminal_color_6 = palette.cyan
+  vim.g.terminal_color_7 = palette.fg_muted
+  vim.g.terminal_color_8 = palette.fg_gutter
+  vim.g.terminal_color_9 = palette.diag.error
+  vim.g.terminal_color_10 = palette.green_bright
+  vim.g.terminal_color_11 = palette.peach
+  vim.g.terminal_color_12 = palette.blue_bright
+  vim.g.terminal_color_13 = palette.pink
+  vim.g.terminal_color_14 = palette.teal
+  vim.g.terminal_color_15 = palette.fg
 end
 
 return M

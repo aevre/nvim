@@ -8,16 +8,17 @@ return {
     return self.icon
   end,
   hl = function(self)
+    local primary_fg = self.palette.primary_fg or self.palette.primary
     if self.is_active then
       return {
-        fg = self.palette.primary,
-        bg = self.palette.bg_highlight,
+        fg = primary_fg,
+        bg = self.tab_active_bg,
         bold = true,
       }
     else
       return {
         fg = self.palette.comment,
-        bg = self.palette.bg_dim,
+        bg = self.tab_inactive_bg,
         bold = false,
       }
     end

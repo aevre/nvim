@@ -1,5 +1,10 @@
 local M = {}
 
+local function palette_fg(group, fallback)
+  local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+  return hl and hl.fg and ('#%06x'):format(hl.fg) or fallback
+end
+
 function M.setup(config)
   local groups = config.cmdline.opts.highlights
   local function link(name, group, fallback)
@@ -13,15 +18,17 @@ function M.setup(config)
   link('CmdlineBorder', groups.border, 'FloatBorder')
   link('CmdlineTitle', groups.title, 'FloatTitle')
   link('CmdlinePum', groups.pum, 'Pmenu')
+  local search_fg = palette_fg('Special', '#ff9e64')
+  local current_fg = palette_fg('Title', '#a9b1d6')
   vim.api.nvim_set_hl(
     0,
     'CmdlineSearchCount',
-    { fg = '#ff9e64', bold = true, default = true }
+    { fg = search_fg, bold = true, default = true }
   )
   vim.api.nvim_set_hl(
     0,
     'CmdlineSearchCountCurrent',
-    { fg = '#a9b1d6', bold = true, default = true }
+    { fg = current_fg, bold = true, default = true }
   )
 end
 
