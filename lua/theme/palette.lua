@@ -79,10 +79,14 @@
 ---@field diag theme.DiagnosticColors
 ---@field diff theme.DiffColors
 
+---@alias theme.PresetName "tokyonight"|"catppuccin"
+
 ---@class theme.Palettes
 ---@field dark theme.Palette
 ---@field light theme.Palette
----@field normalize? fun(palette: table, variant: "dark"|"light"): theme.Palette
+---@field presets table<theme.PresetName, { dark: theme.Palette, light: theme.Palette }>
+---@field get_preset fun(name?: theme.PresetName): { dark: theme.Palette, light: theme.Palette }
+---@field normalize fun(palette: table, variant: "dark"|"light"): theme.Palette
 
 local hsluv = require('theme.hsluv')
 
@@ -443,8 +447,215 @@ local function normalize(palette, variant)
   return palette
 end
 
+local function make_preset_pair(dark_base, light_base)
+  return {
+    dark = normalize(vim.deepcopy(dark_base), 'dark'),
+    light = normalize(vim.deepcopy(light_base), 'light'),
+  }
+end
+
+local tokyonight_dark = dark
+local tokyonight_light = generate_light(dark)
+
+local catppuccin_dark = {
+  mode = 'dark',
+  bg = '#1e1e2e',
+  bg_dim = '#181825',
+  bg_deep = '#11111b',
+  bg_highlight = '#313244',
+  bg_search = '#364a4f',
+  on_search = '#cdd6f4',
+  bg_inc_search = '#89b4fa',
+  on_inc_search = '#11111b',
+  terminal_bg = '#1e1e2e',
+
+  fg = '#cdd6f4',
+  fg_muted = '#a6adc8',
+  fg_gutter = '#585b70',
+  fg_dark = '#7f849c',
+
+  border = '#45475a',
+  border_highlight = '#89b4fa',
+  outline = '#6c7086',
+  selection = '#333b59',
+  on_selection = '#cdd6f4',
+  cursor_line = '#26283b',
+
+  float = {
+    bg = '#181825',
+    fg = '#cdd6f4',
+    border = '#45475a',
+    border_highlight = '#89b4fa',
+  },
+
+  primary = '#89b4fa',
+  primary_fg = '#89b4fa',
+  primary_dim = '#5a82c9',
+  primary_bright = '#b4befe',
+  on_primary = '#11111b',
+  secondary = '#b4befe',
+  on_secondary = '#11111b',
+  tertiary = '#94e2d5',
+  on_tertiary = '#11111b',
+
+  rosewater = '#f5e0dc',
+  flamingo = '#f2cdcd',
+  pink = '#f5c2e7',
+  mauve = '#cba6f7',
+  purple = '#cba6f7',
+  red = '#f38ba8',
+  red_dim = blend('#f38ba8', 0.65, '#1e1e2e'),
+  maroon = '#eba0ac',
+  peach = '#fab387',
+  orange = '#fab387',
+  yellow = '#f9e2af',
+  green = '#a6e3a1',
+  green_dim = blend('#a6e3a1', 0.65, '#1e1e2e'),
+  green_bright = '#94e2d5',
+  teal = '#94e2d5',
+  sky = '#89dceb',
+  sapphire = '#74c7ec',
+  blue = '#89b4fa',
+  blue_dim = blend('#89b4fa', 0.65, '#1e1e2e'),
+  blue_bright = '#89dceb',
+  lavender = '#b4befe',
+  cyan = '#89dceb',
+
+  comment = '#787e99',
+  terminal_black = '#45475a',
+
+  git = {
+    add = '#a6e3a1',
+    change = '#89b4fa',
+    delete = '#f38ba8',
+  },
+
+  diag = {
+    error = '#f38ba8',
+    warn = '#f9e2af',
+    info = '#89b4fa',
+    hint = '#94e2d5',
+    bg_error = blend('#f38ba8', 0.16, '#1e1e2e'),
+    bg_warn = blend('#f9e2af', 0.16, '#1e1e2e'),
+    bg_info = blend('#89b4fa', 0.16, '#1e1e2e'),
+    bg_hint = blend('#94e2d5', 0.16, '#1e1e2e'),
+  },
+
+  diff = {
+    add = blend('#a6e3a1', 0.17, '#1e1e2e'),
+    change = blend('#89b4fa', 0.16, '#1e1e2e'),
+    delete = blend('#f38ba8', 0.17, '#1e1e2e'),
+    text = blend('#89b4fa', 0.30, '#1e1e2e'),
+  },
+}
+
+local catppuccin_light = {
+  mode = 'light',
+  bg = '#eff1f5',
+  bg_dim = '#e6e9ef',
+  bg_deep = '#dce0e8',
+  bg_highlight = '#ccd0da',
+  bg_search = '#c5dfe4',
+  on_search = '#4c4f69',
+  bg_inc_search = '#1e66f5',
+  on_inc_search = '#ffffff',
+  terminal_bg = '#eff1f5',
+
+  fg = '#4c4f69',
+  fg_muted = '#5c5f77',
+  fg_gutter = '#8c8fa1',
+  fg_dark = '#6c6f85',
+
+  border = '#bcc0cc',
+  border_highlight = '#1e66f5',
+  outline = '#7c7f93',
+  selection = '#cdd8ef',
+  on_selection = '#4c4f69',
+  cursor_line = '#e4e8f1',
+
+  float = {
+    bg = '#e6e9ef',
+    fg = '#4c4f69',
+    border = '#bcc0cc',
+    border_highlight = '#1e66f5',
+  },
+
+  primary = '#1e66f5',
+  primary_fg = '#1958d6',
+  primary_dim = '#5285eb',
+  primary_bright = '#154ec2',
+  on_primary = '#ffffff',
+  secondary = '#4b58c7',
+  on_secondary = '#ffffff',
+  tertiary = '#0e7078',
+  on_tertiary = '#ffffff',
+
+  rosewater = '#a65746',
+  flamingo = '#a84e4e',
+  pink = '#ab3b8e',
+  mauve = '#7b30de',
+  purple = '#7b30de',
+  red = '#c9123b',
+  red_dim = blend('#c9123b', 0.65, '#eff1f5'),
+  maroon = '#ba313f',
+  peach = '#bd4a06',
+  orange = '#bd4a06',
+  yellow = '#965d08',
+  green = '#2f7d20',
+  green_dim = blend('#2f7d20', 0.65, '#eff1f5'),
+  green_bright = '#1f6b2f',
+  teal = '#117a82',
+  sky = '#06739e',
+  sapphire = '#16768a',
+  blue = '#1958d6',
+  blue_dim = blend('#1958d6', 0.65, '#eff1f5'),
+  blue_bright = '#154ec2',
+  lavender = '#485cd4',
+  cyan = '#16768a',
+
+  comment = '#6b6f87',
+  terminal_black = '#bcc0cc',
+
+  git = {
+    add = '#2f7d20',
+    change = '#1958d6',
+    delete = '#c9123b',
+  },
+
+  diag = {
+    error = '#c9123b',
+    warn = '#965d08',
+    info = '#1958d6',
+    hint = '#0e7078',
+    bg_error = blend('#c9123b', 0.14, '#eff1f5'),
+    bg_warn = blend('#965d08', 0.14, '#eff1f5'),
+    bg_info = blend('#1958d6', 0.14, '#eff1f5'),
+    bg_hint = blend('#0e7078', 0.14, '#eff1f5'),
+  },
+
+  diff = {
+    add = blend('#2f7d20', 0.15, '#eff1f5'),
+    change = blend('#1958d6', 0.14, '#eff1f5'),
+    delete = blend('#c9123b', 0.15, '#eff1f5'),
+    text = blend('#1958d6', 0.26, '#eff1f5'),
+  },
+}
+
+local presets = {
+  tokyonight = make_preset_pair(tokyonight_dark, tokyonight_light),
+  catppuccin = make_preset_pair(catppuccin_dark, catppuccin_light),
+}
+
+---@param name? theme.PresetName
+---@return { dark: theme.Palette, light: theme.Palette }
+local function get_preset(name)
+  return presets[name or 'tokyonight'] or presets.tokyonight
+end
+
 return {
-  dark = dark,
-  light = generate_light(dark),
+  dark = presets.tokyonight.dark,
+  light = presets.tokyonight.light,
+  presets = presets,
+  get_preset = get_preset,
   normalize = normalize,
 }

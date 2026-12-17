@@ -4,14 +4,17 @@ local config_path = vim.fn.stdpath('config')
 local palette_path = config_path .. '/palette.json'
 
 ---@alias theme.Variant "dark"|"light"|"auto"
+---@alias theme.Preset "tokyonight"|"catppuccin"
 
 ---@class theme.Options
 ---@field variant theme.Variant
+---@field preset theme.Preset
 ---@field transparent boolean
 ---@field json boolean
 M.opts = {
   json = false,
   variant = 'auto',
+  preset = 'tokyonight',
   transparent = false,
 }
 
@@ -47,10 +50,46 @@ local function read_json()
 end
 
 ---@param palettes theme.Palettes
+---@return { dark: theme.Palette, light: theme.Palette }
+local function preset_palettes(palettes)
+  if type(palettes.get_preset) == 'function' then
+    return palettes.get_preset(M.opts.preset)
+  end
+  return { dark = palettes.dark, light = palettes.light }
+end
+
+---@param palettes theme.Palettes
+---@return boolean
+local function ensure_palette_file(palettes)
+  if not M.opts.json or vim.uv.fs_stat(palette_path) ~= nil then
+    return false
+  end
+  local preset = preset_palettes(palettes)
+  local ok, encoded = pcall(vim.json.encode, {
+    preset = M.opts.preset,
+    dark = preset.dark,
+    light = preset.light,
+  })
+  if not ok or type(encoded) ~= 'string' then
+    return false
+  end
+  local dir = vim.fn.fnamemodify(palette_path, ':h')
+  vim.fn.mkdir(dir, 'p')
+  local file = io.open(palette_path, 'w')
+  if not file then
+    return false
+  end
+  file:write(encoded)
+  file:close()
+  return true
+end
+
+---@param palettes theme.Palettes
 ---@param variant "dark" | "light"
 ---@param json table
 ---@return theme.Palette
 local function resolve_palette_from_json(palettes, variant, json)
+  local base_set = preset_palettes(palettes)
   local resolved
   local has_variants = type(json.dark) == 'table' or type(json.light) == 'table'
 
@@ -58,15 +97,15 @@ local function resolve_palette_from_json(palettes, variant, json)
     local override = json[variant]
 
     if type(override) ~= 'table' then
-      resolved = vim.deepcopy(palettes[variant])
+      resolved = vim.deepcopy(base_set[variant])
     else
-      resolved = vim.tbl_deep_extend('force', palettes[variant], override)
+      resolved = vim.tbl_deep_extend('force', base_set[variant], override)
     end
   elseif json.mode == 'dark' or json.mode == 'light' then
-    local base = palettes[json.mode] or palettes[variant]
+    local base = base_set[json.mode] or base_set[variant]
     resolved = vim.tbl_deep_extend('force', base, json)
   else
-    resolved = vim.tbl_deep_extend('force', palettes[variant], json)
+    resolved = vim.tbl_deep_extend('force', base_set[variant], json)
   end
 
   if type(palettes.normalize) == 'function' then
@@ -79,9 +118,11 @@ end
 ---@param variant "dark" | "light"
 ---@return theme.Palette
 local function resolve_with_fallback(palettes, variant)
+  ensure_palette_file(palettes)
   local json = read_json()
   if not json then
-    local base = vim.deepcopy(palettes[variant])
+    local base_set = preset_palettes(palettes)
+    local base = vim.deepcopy(base_set[variant])
     if type(palettes.normalize) == 'function' then
       return palettes.normalize(base, variant)
     end
@@ -138,6 +179,25 @@ function M.setup(options)
   sync_transparent()
 end
 
+---@param preset theme.Preset
+---@param write_file? boolean
+function M.set_preset(preset, write_file)
+  local palettes = require('theme.palette')
+  if not palettes.presets[preset] then
+    vim.notify(
+      'Unknown theme preset: ' .. tostring(preset),
+      vim.log.levels.ERROR
+    )
+    return
+  end
+  M.opts.preset = preset
+  if write_file ~= false and M.opts.json then
+    os.remove(palette_path)
+    ensure_palette_file(palettes)
+  end
+  M.apply()
+end
+
 function M.toggle_transparent()
   local path = transparent_path()
   if is_transparent() then
@@ -177,6 +237,27 @@ vim.api.nvim_create_autocmd('OptionSet', {
 
 vim.api.nvim_create_user_command('TransparentToggle', M.toggle_transparent, {
   desc = 'Toggle transparent background',
+})
+
+vim.api.nvim_create_user_command('ThemePreset', function(cmd)
+  local name = vim.trim(cmd.args)
+  if name == '' then
+    vim.ui.select({ 'tokyonight', 'catppuccin' }, {
+      prompt = 'Theme preset:',
+    }, function(choice)
+      if choice then
+        M.set_preset(choice, true)
+      end
+    end)
+    return
+  end
+  M.set_preset(name --[[@as theme.Preset]], true)
+end, {
+  nargs = '?',
+  complete = function()
+    return { 'tokyonight', 'catppuccin' }
+  end,
+  desc = 'Switch built-in theme preset and regenerate palette.json',
 })
 
 return M
