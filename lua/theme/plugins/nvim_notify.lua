@@ -13,7 +13,7 @@ function M.get(palette, opts)
   local colors = {
     DEBUG = palette.comment or palette.fg_muted or palette.fg,
     ERROR = diag.error or palette.red,
-    INFO = diag.info or palette.primary or palette.blue,
+    INFO = diag.info or palette.primary_fg or palette.primary or palette.blue,
     TRACE = palette.purple or palette.maroon,
     WARN = diag.warn or palette.yellow or palette.orange,
   }

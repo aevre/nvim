@@ -82,6 +82,7 @@
 ---@class theme.Palettes
 ---@field dark theme.Palette
 ---@field light theme.Palette
+---@field normalize? fun(palette: table, variant: "dark"|"light"): theme.Palette
 
 local hsluv = require('theme.hsluv')
 
