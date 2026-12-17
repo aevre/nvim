@@ -20,7 +20,7 @@ return {
       pattern = 'ThemeApply',
       callback = function()
         vim.schedule(function()
-          require('heirline.utils').on_colorscheme()
+          require('heirline.utils').on_colorscheme({})
         end)
       end,
     })
