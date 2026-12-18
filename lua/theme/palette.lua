@@ -211,7 +211,7 @@ local dark = {
   bg = '#1b1d2b',
   bg_dim = '#161824',
   bg_deep = '#12131d',
-  bg_highlight = '#272b42',
+  bg_highlight = '#2c304d',
   bg_search = '#2f3d54',
   on_search = '#c8d3f5',
   bg_inc_search = '#78a9ff',
@@ -228,7 +228,7 @@ local dark = {
   outline = '#5b6491',
   selection = '#2f365c',
   on_selection = '#c8d3f5',
-  cursor_line = '#222538',
+  cursor_line = '#23273d',
 
   -- Floating Windows
   float = {
@@ -339,10 +339,10 @@ local function generate_light(base)
     border_highlight = colors.border_highlight,
   }
 
-  colors.cursor_line = blend(colors.primary, 0.07, colors.bg)
-  colors.selection = blend(colors.primary, 0.18, colors.bg)
+  colors.cursor_line = blend(colors.primary_fg, 0.08, colors.bg)
+  colors.selection = blend(colors.primary_fg, 0.25, colors.bg)
   colors.on_selection = colors.fg
-  colors.bg_search = blend(colors.tertiary, 0.22, colors.bg)
+  colors.bg_search = blend(colors.tertiary, 0.26, colors.bg)
   colors.on_search = colors.fg
   colors.bg_inc_search = colors.primary
   colors.on_inc_search = colors.on_primary
@@ -567,11 +567,11 @@ local catppuccin_light = {
   fg_dark = '#6c6f85',
 
   border = '#bcc0cc',
-  border_highlight = '#1e66f5',
+  border_highlight = '#1958d6',
   outline = '#7c7f93',
-  selection = '#cdd8ef',
+  selection = '#c1d2f4',
   on_selection = '#4c4f69',
-  cursor_line = '#e4e8f1',
+  cursor_line = '#e4e8f2',
 
   float = {
     bg = '#e6e9ef',
