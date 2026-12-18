@@ -21,7 +21,8 @@ function M.setup(palette, transparent)
   local bg_inc_search = palette.bg_inc_search or palette.primary
   local on_inc_search = palette.on_inc_search or on_primary
   local on_yellow = (palette.on and palette.on.yellow) or on_primary
-  local tab_sel_bg = transparent and palette.selection or bg_highlight
+  local match_bg = transparent and palette.selection or palette.bg_highlight
+  local ref_bg = transparent and palette.cursor_line or palette.bg_highlight
 
   local groups = {
     -----------------------------------------------------------------------
@@ -68,7 +69,7 @@ function M.setup(palette, transparent)
 
     MatchParen = {
       fg = primary_bright,
-      bg = palette.bg_highlight,
+      bg = match_bg,
       bold = true,
     },
     Directory = { fg = primary_fg, bold = true },
@@ -111,7 +112,11 @@ function M.setup(palette, transparent)
     StatusLineNC = { fg = palette.fg_muted, bg = bg_deep },
     TabLine = { fg = palette.fg_muted, bg = bg_dim },
     TabLineFill = { bg = bg_dim },
-    TabLineSel = { fg = primary_bright, bg = tab_sel_bg, bold = true },
+    TabLineSel = {
+      fg = primary_bright,
+      bg = transparent and palette.selection or bg_highlight,
+      bold = true,
+    },
 
     WinBar = { fg = palette.fg_muted, bg = bg, bold = true },
     WinBarNC = { fg = palette.fg_gutter, bg = bg },
@@ -199,9 +204,9 @@ function M.setup(palette, transparent)
     -----------------------------------------------------------------------
     -- LSP
     -----------------------------------------------------------------------
-    LspReferenceText = { bg = palette.bg_highlight },
-    LspReferenceRead = { bg = palette.bg_highlight },
-    LspReferenceWrite = { bg = palette.bg_highlight },
+    LspReferenceText = { bg = ref_bg },
+    LspReferenceRead = { bg = ref_bg },
+    LspReferenceWrite = { bg = ref_bg },
     LspSignatureActiveParameter = {
       fg = primary_bright,
       bg = palette.selection,
@@ -225,15 +230,15 @@ function M.setup(palette, transparent)
     -----------------------------------------------------------------------
     -- Misc & Health
     -----------------------------------------------------------------------
-    helpCommand = { fg = primary_bright, bg = palette.terminal_black },
+    helpCommand = { fg = primary_bright, bg = bg_highlight },
     helpExample = { fg = palette.comment },
     qfFileName = { fg = primary_fg },
     qfLineNr = { fg = palette.fg_gutter },
     healthError = { fg = palette.diag.error },
     healthSuccess = { fg = palette.green },
     healthWarning = { fg = palette.diag.warn },
-    debugPC = { bg = palette.bg_highlight },
-    debugBreakpoint = { fg = palette.red, bg = palette.bg_highlight },
+    debugPC = { bg = palette.cursor_line },
+    debugBreakpoint = { fg = palette.red, bg = palette.cursor_line },
   }
 
   for name, opts in pairs(groups) do
