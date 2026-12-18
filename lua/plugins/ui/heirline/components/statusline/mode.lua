@@ -1,7 +1,3 @@
-local has_branch = function()
-  return vim.b.minigit_summary ~= nil
-end
-
 return {
   init = function(self)
     self.mode = vim.fn.mode(1)
@@ -66,32 +62,14 @@ return {
       }
     end,
   },
-  -- 情况 A: 有 Branch 时，连接到 Branch 背景色
+  -- Join the branch pill when a branch is visible.
   {
-    condition = has_branch,
     provider = '',
     hl = function(self)
       return {
         fg = self.mode_colors[self.mode_key],
-        bg = self.pill_bg,
+        bg = self.branch_head ~= nil and self.pill_bg or self.bar_bg,
       }
     end,
-  },
-  -- 情况 B: 无 Branch 时，直接收尾过渡到状态栏背景
-  {
-    condition = function()
-      return not has_branch()
-    end,
-    provider = '',
-    hl = function(self)
-      return { fg = self.mode_colors[self.mode_key], bg = self.bar_bg }
-    end,
-  },
-  update = {
-    'ModeChanged',
-    pattern = '*:*',
-    callback = vim.schedule_wrap(function()
-      vim.cmd('redrawstatus')
-    end),
   },
 }

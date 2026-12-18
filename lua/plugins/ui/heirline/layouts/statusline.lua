@@ -1,10 +1,6 @@
 local common = require('plugins.ui.heirline.components.common')
 local statusline = require('plugins.ui.heirline.components.statusline')
 
-local has_branch = function()
-  return vim.b.minigit_summary ~= nil
-end
-
 return {
   init = function(self)
     local theme = require('theme')
@@ -67,7 +63,7 @@ return {
 
     self.mode = vim.fn.mode(1)
     self.mode_key = self.mode:sub(1, 1)
-    self.has_branch = has_branch()
+    self.branch_head = statusline.Branch.head()
   end,
 
   hl = function(self)
