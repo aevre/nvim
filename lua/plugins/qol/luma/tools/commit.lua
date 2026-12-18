@@ -58,6 +58,9 @@ local function commit(output, is_jj)
         if message ~= '' then
           vim.notify(message, vim.log.levels.INFO)
         end
+        if is_jj then
+          vim.notify('Description set.')
+        end
         if not is_jj then
           local ok, lazygit = pcall(require, 'lazygit')
           if ok then
