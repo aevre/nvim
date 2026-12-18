@@ -282,7 +282,7 @@ end
 
 local function notify_message(message)
   local text = table.concat(chunks_text(message.chunks), '\n')
-  if text ~= '' then
+  if text:match('%S') then
     notify.notify(text, message.level, {
       title = message.title or 'Messages',
       id = message.notification_id,

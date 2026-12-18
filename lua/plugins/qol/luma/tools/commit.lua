@@ -54,7 +54,10 @@ local function commit(output, is_jj)
           return
         end
         output:destroy()
-        vim.notify(vim.trim(result.stdout), vim.log.levels.INFO)
+        local message = vim.trim(result.stdout)
+        if message ~= '' then
+          vim.notify(message, vim.log.levels.INFO)
+        end
         if not is_jj then
           local ok, lazygit = pcall(require, 'lazygit')
           if ok then
