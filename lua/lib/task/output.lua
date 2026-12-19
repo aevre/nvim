@@ -25,6 +25,10 @@ local current ---@type lib.task.Run?
 
 ---@param run lib.task.Run
 local function show(run)
+  if run.action and run.action.output then
+    run.action.output(run)
+    return
+  end
   if current then
     current.changed = nil
   end
