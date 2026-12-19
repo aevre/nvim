@@ -38,7 +38,7 @@ local kinds = {
   Value = '@string',
 }
 
----@param hl? tokyonight.Highlights
+---@param hl? ThemeHighlightGroups
 ---@param pattern? string
 function M.kinds(hl, pattern)
   hl = hl or {}
