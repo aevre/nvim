@@ -43,7 +43,7 @@ return {
     { '<leader>jtd', function() require('jj.cmd').tag_delete() end, desc = 'JJ tag delete' },
     { '<leader>jtp', function() require('jj.cmd').tag_push() end, desc = 'JJ tag push' },
     { '<leader>jU', function() require('jj.cmd').undo() end, desc = 'JJ undo' },
-    { '<leader>j/', function() require('jj.picker').status() end, desc = 'Search JJ changed files' },
+    { '<leader>jj', function() require('jj.picker').status() end, desc = 'Search JJ changed files' },
   },
   opts = {
     diff = { backend = 'native' },
