@@ -1,3 +1,22 @@
+local EXCLUDED_FILES = {
+  'go.sum',
+  'pnpm-lock.yaml',
+  'package-lock.json',
+  'yarn.lock',
+  'bun.lock',
+  'bun.lockb',
+  'Cargo.lock',
+  'poetry.lock',
+  'uv.lock',
+  'Pipfile.lock',
+  'composer.lock',
+  'Gemfile.lock',
+  'Podfile.lock',
+  'packages.lock.json',
+  'mix.lock',
+  'pubspec.lock',
+}
+
 local SYSTEM_PROMPT = [[
 Generate one high-quality commit message from the provided diff.
 
@@ -98,8 +117,25 @@ end
 return function(ctx)
   local jj_root = vim.system({ 'jj', 'root' }, { text = true }):wait()
   local is_jj = jj_root.code == 0
-  local diff_cmd = is_jj and { 'jj', 'diff', '--no-pager' }
-    or { 'git', 'diff', '--no-ext-diff', '--staged' }
+  local diff_cmd
+  if is_jj then
+    diff_cmd = { 'jj', 'diff', '--no-pager' }
+    if #EXCLUDED_FILES > 0 then
+      local exclusions = {}
+      for _, path in ipairs(EXCLUDED_FILES) do
+        table.insert(exclusions, 'glob:"**/' .. path .. '"')
+      end
+      table.insert(
+        diff_cmd,
+        'all() ~ (' .. table.concat(exclusions, ' | ') .. ')'
+      )
+    end
+  else
+    diff_cmd = { 'git', 'diff', '--no-ext-diff', '--staged' }
+    for _, path in ipairs(EXCLUDED_FILES) do
+      table.insert(diff_cmd, ':(exclude)**/' .. path)
+    end
+  end
   vim.system(diff_cmd, { text = true }, function(result)
     vim.schedule(function()
       if result.code ~= 0 then
