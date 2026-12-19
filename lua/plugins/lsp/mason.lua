@@ -7,6 +7,10 @@ return {
 
     ---@type MasonSettings
     opts = {
+      registries = {
+        'lua:mason_overrides',
+        'github:mason-org/mason-registry',
+      },
       ui = {
         icons = {
           package_installed = '✓',
