@@ -32,6 +32,16 @@ return {
     { '<leader>jL', function() require('jj.cmd').log() end, desc = 'JJ log' },
     { '<leader>jn', function() require('jj.cmd').new() end, desc = 'JJ new' },
     { '<leader>jN', function() require('jj.cmd').new({ args = { '--insert-before', '@' } }) end, desc = 'JJ new insert before' },
+    { '<leader>jpb', function()
+      local bookmarks = require('jj.utils').get_all_bookmarks()
+      if #bookmarks == 0 then
+        vim.notify('No local bookmarks to push', vim.log.levels.WARN)
+        return
+      end
+      vim.ui.select(bookmarks, { prompt = 'Select bookmark to push:' }, function(bookmark)
+        if bookmark then require('jj.cmd').push({ bookmark = 'exact:' .. bookmark }) end
+      end)
+    end, desc = 'JJ push selected bookmark' },
     { '<leader>jpl', function() require('jj.cmd').open_pr({ list_bookmarks = true }) end, desc = 'JJ open PR from bookmark list' },
     { '<leader>jpp', function() require('jj.cmd').push() end, desc = 'JJ push' },
     { '<leader>jpr', function() require('jj.cmd').open_pr() end, desc = 'JJ open PR' },

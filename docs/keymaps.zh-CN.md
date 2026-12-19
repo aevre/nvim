@@ -133,7 +133,12 @@
 | `<leader>tk/tj/th/tl`       | `n`   | 切换上 / 下 / 左 / 右侧终端                |
 | `<leader>tm`                | `n`   | 浮动 `rmpc`                                |
 | `<leader>gg`                | `n`   | Lazygit                                    |
-| `<leader>jj`                | `n`   | Jujutsu 日志（`:J log`）                   |
+| `<leader>jj`                | `n`   | 搜索 Jujutsu 改动文件                      |
+| `<leader>jL` / `<leader>jl` | `n`   | Jujutsu 日志 / 全历史视图（最多 1000 条）  |
+| `<leader>jbc`               | `n`   | 创建 Jujutsu bookmark                     |
+| `<leader>jpb`               | `n`   | 选择并推送一个本地 bookmark（含首次推送）  |
+| `<leader>jpp`               | `n`   | 按 Jujutsu 默认范围推送                    |
+| `<leader>jpr` / `<leader>jpl` | `n` | 打开当前 bookmark 的 PR / 先选择 bookmark |
 | `<leader>pu`                | `n`   | 调用 `vim.pack.update()`（不是 Lazy 更新） |
 | `jk`                        | `t`   | 本配置的终端窗口 / rmpc 返回普通模式       |
 | `<leader>L`                 | `n`   | Lazy                                       |
@@ -152,7 +157,9 @@
 | `<leader>cf`                | `n`   | 格式化                                     |
 | `<leader>cD`                | `n`   | CodeDiff                                   |
 
-来源：[terminal.lua](../lua/config/keymaps/terminal.lua)、[lazy.lua](../lua/config/lazy.lua)、[session.lua](../lua/plugins/qol/session.lua)、[yanky.lua](../lua/plugins/qol/yanky.lua)、[screenkey.lua](../lua/plugins/ui/screenkey.lua)、[mason.lua](../lua/plugins/lsp/mason.lua)、[formatter.lua](../lua/plugins/formatter.lua)、[codediff.lua](../lua/plugins/editor/codediff.lua)。这里配置的所有终端位置均使用 `jk` 退出终端模式。
+Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p` 推送其 bookmark，按 `o` 打开 PR。刚创建的 bookmark 也可以从任意普通缓冲区用 `<leader>jpb` 选择并首次推送。
+
+来源：[jj.lua](../lua/plugins/qol/jj.lua)、[terminal.lua](../lua/config/keymaps/terminal.lua)、[lazy.lua](../lua/config/lazy.lua)、[session.lua](../lua/plugins/qol/session.lua)、[yanky.lua](../lua/plugins/qol/yanky.lua)、[screenkey.lua](../lua/plugins/ui/screenkey.lua)、[mason.lua](../lua/plugins/lsp/mason.lua)、[formatter.lua](../lua/plugins/formatter.lua)、[codediff.lua](../lua/plugins/editor/codediff.lua)。这里配置的所有终端位置均使用 `jk` 退出终端模式。
 
 ## 项目任务
 
