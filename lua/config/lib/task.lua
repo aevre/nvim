@@ -2,12 +2,22 @@ return function()
   local task = require('lib.task')
   local task_win = {
     border = 'rounded',
+    keys = {
+      term_normal = {
+        'jk',
+        function()
+          vim.cmd('stopinsert')
+        end,
+        mode = 't',
+        desc = 'Single escape to normal mode',
+      },
+    },
     wo = {
       winhighlight = 'Normal:TaskNormal,NormalNC:TaskNormal,FloatBorder:TaskBorder,FloatTitle:TaskTitle,FloatFooter:TaskFooter',
     },
   }
 
-  task.register_action('terminal', function(cmd, ctx)
+  task.register_action('terminal', function(cmd, ctx, run)
     local terminal = require('lib.terminal')
     local count = 1
     while terminal.get(cmd, { cwd = ctx.cwd, count = count, create = false }) do
@@ -21,8 +31,18 @@ return function()
     })
     if opened and opened.buf then
       task.track_job(ctx, vim.bo[opened.buf].channel)
+      opened:on('TermClose', function()
+        run.finish(('Exited (%d)'):format(vim.v.event.status or 0))
+      end, { buf = true })
     end
-  end)
+    return opened
+  end, {
+    output = function(run)
+      if run.data and run.data:buf_valid() then
+        run.data:show():focus()
+      end
+    end,
+  })
 
   task.register_action('lazygit', function(cmd, ctx)
     if type(cmd) ~= 'table' then
@@ -34,10 +54,13 @@ return function()
       auto_close = false,
       win = task_win,
     })
-    if opened and opened.buf then
-      task.track_job(ctx, vim.bo[opened.buf].channel)
-    end
+    return opened
   end, {
+    output = function(run)
+      if run.data and run.data:buf_valid() then
+        run.data:show():focus()
+      end
+    end,
     input = function(_, done)
       vim.ui.select(
         { 'status', 'log' },

@@ -26,7 +26,6 @@ function M.track(ctx, id)
     name = ctx.name,
     cwd = ctx.cwd,
     ctx = ctx,
-    terminal_count = ctx.terminal_count,
   }
   if id > 0 then
     jobs[vim.inspect({ id, ctx.cwd, ctx.name })] = job

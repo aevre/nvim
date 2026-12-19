@@ -1,19 +1,5 @@
 local M = {}
 
----@class lib.task.Line
----@field text string
----@field stream 'stdout'|'stderr'
-
----@class lib.task.Run
----@field id integer
----@field ctx lib.task.Context
----@field job? integer
----@field job_id? integer
----@field lines lib.task.Line[]
----@field pending table<string, string>
----@field status string
----@field changed? fun()
-
 ---@type lib.task.Run[]
 local runs = {}
 local next_id = 1
@@ -67,8 +53,69 @@ local function receive(run, stream, data)
   changed(run)
 end
 
----@param cmd lib.task.Command
 ---@param ctx lib.task.Context
+---@param buf integer
+function M.start_terminal(ctx, buf)
+  local channel = vim.bo[buf].channel
+  local run = {
+    id = next_id,
+    ctx = ctx,
+    job = channel,
+    job_id = channel,
+    lines = {},
+    pending = {},
+    status = 'Running',
+  }
+  next_id = next_id + 1
+  table.insert(runs, 1, run)
+  require('lib.task.jobs').track(ctx, channel)
+
+  local function finish()
+    if run.status ~= 'Running' then
+      return
+    end
+    if vim.api.nvim_buf_is_valid(buf) then
+      local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+      local first = math.max(1, #lines - max_lines + 1)
+      for i = first, #lines do
+        run.lines[#run.lines + 1] =
+          { text = lines[i]:sub(1, max_line_bytes), stream = 'stdout' }
+      end
+    end
+    local code = vim.v.event.status or 0
+    run.status = ('Exited (%d)'):format(code)
+    run.job = nil
+    changed(run)
+  end
+  vim.api.nvim_create_autocmd('TermClose', {
+    buffer = buf,
+    once = true,
+    callback = finish,
+  })
+  return run
+end
+
+---@param ctx lib.task.Context
+---@param options lib.task.ActionOptions
+function M.start_action(ctx, options)
+  local run = {
+    id = next_id,
+    ctx = ctx,
+    lines = {},
+    pending = {},
+    status = 'Running',
+    action = options,
+  }
+  next_id = next_id + 1
+  table.insert(runs, 1, run)
+  function run.finish(status, lines)
+    run.status = status or 'Exited'
+    run.lines = lines or run.lines
+    changed(run)
+  end
+  return run
+end
+
 function M.start(cmd, ctx)
   ---@type lib.task.Run
   local run = {

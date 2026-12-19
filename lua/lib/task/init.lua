@@ -2,6 +2,7 @@ local config = require('lib.task.config')
 local actions = require('lib.task.actions')
 
 local M = {}
+local action_options = {}
 
 ---@type table<string, lib.task.Callback>
 local personal = {}
@@ -41,14 +42,16 @@ end
 --- Register or replace the handler for a project task action.
 ---@param name string
 ---@param handler lib.task.Action
----@param opts? { input?: lib.task.Input }
+---@param opts? lib.task.ActionOptions
 function M.register_action(name, handler, opts)
   vim.validate('name', name, config.nonblank, 'nonblank string')
   vim.validate('handler', handler, 'function')
   local input = opts and opts.input
   vim.validate('input', input, 'function', true)
+  vim.validate('output', opts and opts.output, 'function', true)
   actions[name] = handler
   inputs[name] = input
+  action_options[name] = opts
 end
 
 local function collect(done, name, ctx, dir)
@@ -72,7 +75,23 @@ local function collect(done, name, ctx, dir)
           if not handler then
             error('unknown action: ' .. spec.action, 0)
           end
-          handler(vim.deepcopy(spec.cmd), task_ctx)
+          local options = action_options[spec.action] or {}
+          if options.output then
+            local action_run =
+              require('lib.task.runner').start_action(task_ctx, options)
+            local action_ok, data =
+              pcall(handler, vim.deepcopy(spec.cmd), task_ctx, action_run)
+            if not action_ok then
+              action_run.finish(
+                'Failed',
+                { { text = tostring(data), stream = 'stderr' } }
+              )
+              error(data, 0)
+            end
+            action_run.data = data
+          else
+            handler(vim.deepcopy(spec.cmd), task_ctx)
+          end
         end
       end
     end
@@ -157,9 +176,7 @@ function M.rerun(previous, done)
     return
   end
 
-  local ctx = vim.tbl_extend('force', {}, previous.ctx, {
-    terminal_count = previous.terminal_count,
-  })
+  local ctx = vim.tbl_extend('force', {}, previous.ctx)
   collect(function(tasks, context)
     if not tasks[ctx.name] then
       run(tasks, context, ctx.name)
@@ -331,9 +348,9 @@ local function select_clear()
       names[job.name] = true
     end
   end
-  for _, run in ipairs(require('lib.task.runner').list()) do
-    if run.ctx.cwd == cwd and run.status ~= 'Running' then
-      names[run.ctx.name] = true
+  for _, task_run in ipairs(require('lib.task.runner').list()) do
+    if task_run.ctx.cwd == cwd and task_run.status ~= 'Running' then
+      names[task_run.ctx.name] = true
     end
   end
   local entries = vim.tbl_keys(names)
