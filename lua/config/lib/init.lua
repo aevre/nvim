@@ -26,6 +26,18 @@ function M.setup()
   require('lib.terminal').setup({
     win = {
       style = 'terminal',
+      position = 'float',
+      keys = {
+        self_to_normal = {
+          'jk',
+          function()
+            vim.cmd('stopinsert')
+          end,
+          mode = 't',
+          expr = false,
+          desc = 'Single escape to normal mode',
+        },
+      },
       wo = {
         winhighlight = table.concat({
           'Normal:TerminalNormal',

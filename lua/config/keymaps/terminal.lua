@@ -1,20 +1,7 @@
-local term_normal = {
-  'jk',
-  function()
-    vim.cmd('stopinsert')
-  end,
-  mode = 't',
-  expr = false,
-  desc = 'Single escape to normal mode',
-}
-
 local function win(position)
   return {
     position = position,
-    border = position == 'float' and 'rounded' or nil,
-    keys = {
-      term_normal = term_normal,
-    },
+    border = position == 'float' and 'rounded' or position,
   }
 end
 
