@@ -52,6 +52,7 @@ function M.setup()
   })
 
   require('lib.lazygit').setup({
+    win = { keys = { self_to_normal = false } },
     configure = true,
     config = {
       os = { editPreset = 'nvim-remote' },
