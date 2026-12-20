@@ -59,7 +59,11 @@ return {
     diff = { backend = 'native' },
     cmd = {
       keymaps = {
-        log = { edit_immutable = 'E' },
+        log = {
+          edit_immutable = 'E',
+          new = 'c',
+          new_after_immutable = 'C',
+        },
       },
     },
   },
