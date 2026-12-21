@@ -54,10 +54,13 @@ Footer rules:
 
 Choose the type from the primary intent of the provided diff. Summarize mixed
 changes as one cohesive commit; do not invent issue IDs, behavior, tests, or
-motivation not present in the diff. Base every claim strictly on the staged
-diff.
+motivation not present in the diff. Read `+` lines as additions and `-` lines
+as removals. Base every claim strictly on the provided diff.
 
-Return only the raw commit message without Markdown fences or explanation.
+Output only the commit message in the specified Conventional Commit format.
+Do not include analysis, explanations, introductions, numbered lists, or any
+text outside the header, optional body, and optional footer. Do not wrap it in
+Markdown fences.
 ]]
 
 ---@param output luma.ResultWindow
@@ -119,7 +122,7 @@ return function(ctx)
   local is_jj = jj_root.code == 0
   local diff_cmd
   if is_jj then
-    diff_cmd = { 'jj', 'diff', '--no-pager' }
+    diff_cmd = { 'jj', 'diff', '--git', '--no-pager' }
     if #EXCLUDED_FILES > 0 then
       local exclusions = {}
       for _, path in ipairs(EXCLUDED_FILES) do
