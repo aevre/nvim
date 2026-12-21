@@ -586,7 +586,6 @@ function M.handle(event, ...)
     end
     special_char = nil
     cmdline_generation = cmdline_generation + 1
-    local generation = cmdline_generation
     local state = cmdline_states[level] or {}
     if state ~= current and current.active and not state.inherited_view then
       state.inherited_view = active_view()
@@ -599,9 +598,6 @@ function M.handle(event, ...)
     current.hide_prompt, hide_next_prompt = hide_next_prompt, false
     cmdline_states[level] = current
     local function render()
-      if not state.active or generation ~= cmdline_generation then
-        return
-      end
       local placement = view_position(active_view())
       if placement == 'mini' and not mini_cmdheight then
         original_cmdheight = vim.o.cmdheight
@@ -613,12 +609,8 @@ function M.handle(event, ...)
       open_cmdline()
       redraw_cmdline()
     end
-    -- inccommand can paint before scheduled callbacks run and ignore later redraws.
-    if vim.in_fast_event() then
-      vim.schedule(render)
-    else
-      render()
-    end
+    -- Update the float before Neovim draws the live substitution preview.
+    render()
     return true
   elseif event == 'cmdline_hide' then
     if not config.cmdline.enabled then
