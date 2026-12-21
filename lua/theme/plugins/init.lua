@@ -93,6 +93,18 @@ M.plugins = {
     repos = { 'aevre/luma.nvim' },
   },
   {
+    id = 'hunk.nvim',
+    adapter = 'hunk',
+    modules = { 'hunk' },
+    repos = { 'julienvincent/hunk.nvim' },
+  },
+  {
+    id = 'jj.nvim',
+    adapter = 'jj',
+    modules = { 'jj' },
+    repos = { 'NicolasGB/jj.nvim' },
+  },
+  {
     id = 'mini.diff',
     adapter = 'mini_diff',
     modules = { 'mini.diff' },
