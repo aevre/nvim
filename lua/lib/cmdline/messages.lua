@@ -242,6 +242,8 @@ local function render_confirmation()
     update_confirmation_scroll()
     vim.on_key(confirmation_on_key, confirmation_key_ns)
   end
+  -- The input float may have flushed before this scheduled window was opened.
+  vim.api.nvim__redraw({ flush = true, win = confirmation_win })
 end
 
 local function merge_message(messages, chunks, replace_last, append, id)
