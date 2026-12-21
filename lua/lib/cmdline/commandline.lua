@@ -598,21 +598,27 @@ function M.handle(event, ...)
     current.prompt, current.indent, current.level = prompt or '', args[5], level
     current.hide_prompt, hide_next_prompt = hide_next_prompt, false
     cmdline_states[level] = current
-    local placement = view_position(active_view())
-    if placement == 'mini' and not mini_cmdheight then
-      original_cmdheight = vim.o.cmdheight
-      vim.o.cmdheight = 1
-      mini_cmdheight = true
-    elseif placement ~= 'mini' then
-      restore_cmdheight()
-    end
-    vim.schedule(function()
-      if state.active and generation == cmdline_generation then
-        current = state
-        open_cmdline()
-        redraw_cmdline()
+    local function render()
+      if not state.active or generation ~= cmdline_generation then
+        return
       end
-    end)
+      local placement = view_position(active_view())
+      if placement == 'mini' and not mini_cmdheight then
+        original_cmdheight = vim.o.cmdheight
+        vim.o.cmdheight = 1
+        mini_cmdheight = true
+      elseif placement ~= 'mini' then
+        restore_cmdheight()
+      end
+      open_cmdline()
+      redraw_cmdline()
+    end
+    -- inccommand can paint before scheduled callbacks run and ignore later redraws.
+    if vim.in_fast_event() then
+      vim.schedule(render)
+    else
+      render()
+    end
     return true
   elseif event == 'cmdline_hide' then
     if not config.cmdline.enabled then
