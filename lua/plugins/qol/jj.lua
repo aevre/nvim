@@ -15,6 +15,7 @@ return {
     'Jsplit',
     'Jvsplit',
   },
+  lazy = true,
   -- stylua: ignore
   keys = {
     { '<leader>ja', function() require('jj.annotate').file() end, desc = 'JJ annotate file' },
