@@ -99,6 +99,12 @@ M.plugins = {
     repos = { 'julienvincent/hunk.nvim' },
   },
   {
+    id = 'jump.nvim',
+    adapter = 'jump',
+    modules = { 'jump' },
+    repos = { 'aevre/jump.nvim' },
+  },
+  {
     id = 'jj.nvim',
     adapter = 'jj',
     modules = { 'jj' },
