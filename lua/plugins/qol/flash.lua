@@ -2,6 +2,7 @@
 ---@type LazyPluginSpec
 return {
   'folke/flash.nvim',
+  enabled = false,
   event = 'VeryLazy',
 
   ---@type Flash.Config
