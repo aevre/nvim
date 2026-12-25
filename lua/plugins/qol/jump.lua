@@ -10,7 +10,7 @@ return {
   opts = {
     input = { default = 'xiaohe', case_sensitive = false },
     matcher = {
-      fuzzy = true,
+      fuzzy = false,
       segmented = true,
     },
   },
@@ -27,6 +27,7 @@ return {
         function()
           require('jump').search()
         end,
+        mode = modes,
         desc = 'Jump: search',
       },
       {
@@ -34,6 +35,7 @@ return {
         function()
           require('jump').word()
         end,
+        mode = modes,
         desc = 'Jump: word',
       },
       {
@@ -41,6 +43,7 @@ return {
         function()
           require('jump').line()
         end,
+        mode = modes,
         desc = 'Jump: line',
       },
       { 'st', pick_node, mode = modes, desc = 'Jump: syntax node' },
