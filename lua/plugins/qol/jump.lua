@@ -1,9 +1,9 @@
 ---@type LazyPluginSpec
 return {
   'aevre/jump.nvim',
-  dir = vim.fn.isdirectory(vim.fn.expand('~/Projects/lib/jump.nvim')) == 1
-      and vim.fn.expand('~/Projects/lib/jump.nvim')
-    or nil,
+  dir = vim.env.NVIM_PLUGIN_MODE == 'dev' and vim.fn.expand(
+    '~/Projects/lib/jump.nvim'
+  ) or nil,
   name = 'jump.nvim',
   main = 'jump',
   lazy = false,
