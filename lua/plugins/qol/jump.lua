@@ -36,12 +36,28 @@ return {
           require('jump').word()
         end,
         mode = modes,
-        desc = 'Jump: word',
+        desc = 'Jump: word start',
+      },
+      {
+        'se',
+        function()
+          require('jump').word({ position = 'end' })
+        end,
+        mode = modes,
+        desc = 'Jump: word end',
       },
       {
         'sl',
         function()
           require('jump').line()
+        end,
+        mode = modes,
+        desc = 'Jump: line',
+      },
+      {
+        'sh',
+        function()
+          require('jump').line({ position = 'end', label_position = 'right' })
         end,
         mode = modes,
         desc = 'Jump: line',
