@@ -26,7 +26,7 @@
   "im-select.nvim": { "branch": "master", "commit": "963a4e9d528ef8a8d328eeff690593b0146d30e2" },
   "imtoggle.nvim": { "branch": "main", "commit": "ee332dee98449956afa378b7ad50221eb93112ce" },
   "jj.nvim": { "branch": "main", "commit": "345df04b77344d642cd14b4724d0ca03c5115abc" },
-  "jump.nvim": { "branch": "master", "commit": "bb70b22123f3e638430c8aaea65aa1d00f4d5997" },
+  "jump.nvim": { "branch": "master", "commit": "6a9c030b0a8f74efe4ffcb363818190223bf8e38" },
   "lazy.nvim": { "branch": "main", "commit": "bd97f99410c0297f142a22fed82620876ac78a49" },
   "lazygit.nvim": { "branch": "master", "commit": "f7a827cce5435c1c0bab3f4c980f1cbc470f2923" },
   "live-preview.nvim": { "branch": "main", "commit": "dad92ae9599f9b19a7dffe7d597d3376c110b818" },
