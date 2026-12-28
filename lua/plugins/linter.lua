@@ -26,8 +26,6 @@ return {
     linters = require('toolchain').get_linter_configs(),
   },
   config = function(_, opts)
-    local M = {}
-
     local lint = require('lint')
 
     local function merge_linter(origin, override)
@@ -53,39 +51,18 @@ return {
 
     lint.linters_by_ft = opts.linters_by_ft
 
-    function M.debounce(ms, fn)
-      local timer = vim.uv.new_timer()
-
-      if not timer then
-        return function(...)
-          local argv = { ... }
-          vim.schedule(function()
-            fn(unpack(argv))
-          end)
-        end
+    local function run(bufnr, batch)
+      local names = lint._resolve_linter_by_ft(vim.bo[bufnr].filetype)
+      if #names == 0 and batch.all then
+        names = lint.linters_by_ft['*'] or {}
       end
 
-      return function(...)
-        local argv = { ... }
-        timer:stop()
-        timer:start(ms, 0, function()
-          vim.schedule_wrap(fn)(unpack(argv))
-        end)
-      end
-    end
-
-    function M.lint()
-      local names = lint._resolve_linter_by_ft(vim.bo.filetype)
-
-      names = vim.list_extend({}, names)
-
-      if #names == 0 then
-        vim.list_extend(names, lint.linters_by_ft['*'] or {})
-      end
-
-      local ctx = { filename = vim.api.nvim_buf_get_name(0) }
+      local ctx = { filename = vim.api.nvim_buf_get_name(bufnr) }
       ctx.dirname = vim.fn.fnamemodify(ctx.filename, ':h')
       names = vim.tbl_filter(function(name)
+        if not batch.all and not batch.names[name] then
+          return false
+        end
         local linter = lint.linters[name]
         if not linter then
           Utils.log.info('Linter not found: ' .. name, { title = 'linter' })
@@ -106,24 +83,43 @@ return {
       end
     end
 
-    local group = vim.api.nvim_create_augroup('nvim-lint', { clear = true })
-    local debounced_lint = M.debounce(100, M.lint)
-    vim.api.nvim_create_autocmd(opts.events, {
-      group = group,
-      callback = debounced_lint,
-    })
-    for event, names in pairs(opts.linter_events) do
-      vim.api.nvim_create_autocmd(event, {
-        group = group,
-        callback = function()
-          local configured = lint._resolve_linter_by_ft(vim.bo.filetype)
-          for _, name in ipairs(configured) do
-            if vim.tbl_contains(names, name) then
-              lint.try_lint(name)
-            end
-          end
-        end,
-      })
+    local default_events = opts.events
+    local events = vim.list_extend({}, default_events)
+    for event in pairs(opts.linter_events) do
+      if not vim.list_contains(events, event) then
+        events[#events + 1] = event
+      end
     end
+
+    local pending = {}
+    vim.api.nvim_create_autocmd(events, {
+      group = vim.api.nvim_create_augroup('nvim-lint', { clear = true }),
+      callback = function(event)
+        local bufnr = event.buf
+        local batch = pending[bufnr] or { names = {} }
+        batch.all = batch.all or vim.list_contains(default_events, event.event)
+        for _, name in ipairs(opts.linter_events[event.event] or {}) do
+          batch.names[name] = true
+        end
+
+        if batch.timer and not batch.timer:is_closing() then
+          batch.timer:close()
+        end
+        local timer
+        timer = vim.defer_fn(function()
+          if batch.timer ~= timer then
+            return
+          end
+          pending[bufnr] = nil
+          if vim.api.nvim_buf_is_loaded(bufnr) then
+            vim.api.nvim_buf_call(bufnr, function()
+              run(bufnr, batch)
+            end)
+          end
+        end, 100)
+        batch.timer = timer
+        pending[bufnr] = batch
+      end,
+    })
   end,
 }

@@ -60,6 +60,29 @@ local function result_lines(result)
   return vim.lsp.util.convert_input_to_markdown_lines(result.contents)
 end
 
+local function resize(state, winbuf)
+  local winid, config = state.winid, state.config
+  local util = vim.lsp.util
+  local contents = api.nvim_buf_get_lines(winbuf, 0, -1, false)
+  -- Size and anchor against the source window, even when the float has focus.
+  api.nvim_win_call(state.source_win, function()
+    local width = math.max(1, util._make_floating_popup_size(contents, config))
+    api.nvim_win_set_config(winid, { width = width })
+    local height = api.nvim_win_call(winid, function()
+      return api.nvim_win_text_height(winid, {
+        max_height = config.max_height,
+      }).all
+    end)
+    local popup = util.make_floating_popup_options(
+      width,
+      math.min(height, config.max_height),
+      config
+    )
+    popup.height = math.max(1, popup.height)
+    api.nvim_win_set_config(winid, popup)
+  end)
+end
+
 local function render(state)
   if not is_current(state) then
     return
@@ -119,10 +142,7 @@ local function render(state)
     )
     vim.bo[winbuf].modifiable = modifiable
     vim.bo[winbuf].filetype = format
-    api.nvim_win_set_config(state.winid, {
-      height = at_base and state.base_height
-        or math.min(#contents, state.config.max_height or #contents),
-    })
+    resize(state, winbuf)
     return
   end
 
@@ -130,7 +150,7 @@ local function render(state)
     vim.lsp.util.open_floating_preview(contents, format, state.config)
   state.winid = winid
   state.base_lines = api.nvim_buf_get_lines(winbuf, 0, -1, false)
-  state.base_height = api.nvim_win_get_height(winid)
+  resize(state, winbuf)
   states[winbuf] = state
   if
     vim.iter(state.items):any(function(item)

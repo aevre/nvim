@@ -129,11 +129,6 @@ function M.get_formatters()
     end
   end
 
-  vim.tbl_extend('force', result, {
-    graphql = { 'prettier', 'biome', 'oxfmt' },
-    handlebars = { 'prettier', 'biome', 'oxfmt' },
-    luau = { 'stylua' },
-  })
   return vim.deepcopy(result)
 end
 

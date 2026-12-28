@@ -87,14 +87,14 @@ return {
 即使只有一个值也使用数组形式，例如 `{ "stylua" }`。同一 filetype 被多个
 语言规格声明时，formatter、linter、LSP 和 Treesitter 聚合查询会去重。
 
-Treesitter 插件从规格取得 filetype 列表，为这些类型注册 `FileType` 回调，
-先尝试启动已有 parser，失败后再安装该语言规格声明的 parser。当前没有额外
-基础 parser 列表，也不会在启动时一次性安装全部语言的 parser。
-`typescriptreact`、`markdown.mdx` 是 filetype，不会直接当作规格中的 parser 名称。
+Treesitter 插件从规格取得 filetype 列表，为这些类型注册 `FileType` 回调。
+先尝试启动当前 buffer 的主 parser，再让 nvim-treesitter 安装该 filetype 缺失的
+parser 和依赖。没有额外的基础 parser 列表，也不会在启动时一次性安装全部语言的
+parser。`typescriptreact`、`markdown.mdx` 是 filetype，不是规格中的 parser 名称。
 
-插件在 `BufReadPre`、`BufNewFile` 或 `VeryLazy` 加载；安装后每 100ms 重试
-启动，达到 300 次后报告失败。成功后启用 Treesitter 缩进与可见窗口的折叠表达式。
-没有 `treesitter` 字段的语言不会进入此自动启动列表。
+插件在 `BufReadPre`、`BufNewFile` 或 `VeryLazy` 加载。安装成功后，只对仍已加载、
+filetype 未变且尚未启动的相关 buffer 补启动一次。失败按 parser 只提示一次，不影响
+已启动的高亮。启动成功会设置该 buffer 的 Treesitter 缩进表达式。
 
 LSP 的具体命令、root、settings 和特殊行为仍放在顶层 `lsp/` 目录：
 
@@ -187,9 +187,10 @@ lua/toolchain/lint/specs/oxlint.lua
 Oxlint LSP 识别 `oxlint.config.ts`，CLI 条件只识别 `.oxlintrc.json`；Oxfmt LSP
 也没有 formatter 的无配置 fallback。
 
-Conform 当前仍使用 formatter 列表的默认行为：如果多个 formatter 条件同时
-满足，且调用时没有设置 `stop_after_first = true`，Conform 可能按顺序执行多个
-formatter。工具规格只决定工具是否可用，不改变这个执行策略。
+声明 Prettier/Biome/Oxfmt 链的语言使用 `formatter_mode = "first"`，为对应
+filetype 设置 `stop_after_first = true`，让 Conform 按声明顺序只运行第一个可用的
+formatter。未设置此模式的列表可以按顺序执行多个 formatter。工具规格的
+`condition` 只决定工具是否可用。
 
 formatter 是否安装由 Mason 包列表决定，formatter 是否对当前项目生效由
 Conform 的 `condition` 决定；这两个判断相互独立。某个 formatter 被语言规格
@@ -275,7 +276,7 @@ lint_filetypes = { "typescript" },
 - 改变 formatter 或 linter 是否可用：修改 `toolchain/format/specs/<tool>.lua` 或 `toolchain/lint/specs/<tool>.lua` 中的 `formatter` 或 `linter` 字段。
 - 改变 LSP 命令、root 或 settings：修改 `lsp/<名称>.lua`。
 - 改变 Treesitter parser/filetype：修改语言规格的 `treesitter` / `filetypes`。
-- 改变 Treesitter 启动、安装与重试机制：修改 `lua/plugins/highlight/treesitter.lua`。
+- 改变 Treesitter 启动和安装行为：修改 `lua/plugins/highlight/treesitter.lua`。
 - 添加 formatter 关联：在语言规格的 `formatters` 中声明。
 
 不要把项目路径写入语言或工具规格；这些规格必须能复用在不同工作区。
@@ -320,7 +321,7 @@ Java 使用原生 `vim.lsp`，配置分层多模块/单模块 root、共享 cach
 
 `setup_debug(opts)` 保留原生配置并保证重复调用幂等；`{ override = true }` 覆盖冲突，`{ launch_json = false }` 恢复先前 provider，包括原生基于当前目录的 provider。默认保留用户自定义 provider。provider 按需读取最近的 `.vscode/launch.json`，展开 workspace 变量，并将 node/python/go 别名映射为 pwa-node/debugpy/delve；不支持 VS Code tasks/extensions 或浏览器默认配置。Toolchain 自带输入取消或留空会中止；原生 launch.json 输入沿用 nvim-dap 行为，取消未必转换成 `dap.ABORT`。不实现 VS Code command 变量、compound、task 和扩展专属字段。
 
-GDB 需系统提供 14.1+ 且带 Python/DAP 支持，不通过 Mason 安装。GDB 版本校验和 debugpy 导入校验均限制为 3 秒；缺少或无效的 adapter 会立即报告清晰错误，不会让异步 callback 一直挂起。Python 依次选择项目 `.venv`、`venv`、活动 `VIRTUAL_ENV`、系统 Python。JS 使用命令包装器或项目的 `@vscode/js-debug`；TypeScript 提示选择编译后的 JS。Vue 仅支持 attach；需手动启动 npm/pnpm inspector 脚本。手动 Cargo 配置选择已有产物；rust-analyzer 的 `debugSingle` 会构建选中的 runnable，解析 Cargo JSON 产物后通过 GDB 启动。
+GDB 需系统提供 14.1+ 且带 Python/DAP 支持，不通过 Mason 安装。GDB 版本校验和 debugpy 导入校验均限制为 3 秒；缺少或无效的 adapter 会立即报告清晰错误，不会让异步 callback 一直挂起。Python 依次尝试活动 `VIRTUAL_ENV`、`CONDA_PREFIX`、项目 `.venv`、`venv`、`.env`、`env`，最后使用系统 Python。JS 使用命令包装器或项目的 `@vscode/js-debug`；TypeScript 提示选择编译后的 JS。Vue 仅支持 attach；需手动启动 npm/pnpm inspector 脚本。手动 Cargo 配置选择已有产物；rust-analyzer 的 `debugSingle` 会构建选中的 runnable，解析 Cargo JSON 产物后通过 GDB 启动。
 
 Mason 按 filetype 从语言规格映射包；`extra_packages` 默认空。仅添加 `nvim-dap`、`nvim-dap-view` 插件，未实现测试结果或覆盖率框架。新增 `<leader>dl` 重复上次调试、`<leader>dh` 查看光标表达式；其他快捷键为：`<leader>dc` 继续/启动、`dp` 暂停、`dr` 重启、`dt` 终止、`db` 断点、`dB` 条件断点、`di` 步入、`do` 步过、`dO` 步出、`dg` 运行到光标、`du` 切换 UI、`de` REPL。
 
@@ -420,6 +421,6 @@ Rust 每次 Cargo 启动都会以 3 秒超时调用 `cargo metadata --no-deps --
 - `lua/config/lsp.lua` 调用 `toolchain.setup()`，并负责 LSP 的缓冲区绑定、诊断、快捷键和支持的提示功能。
 - `lua/plugins/formatter.lua` 使用 formatter 聚合结果和工具条件；当前仅配置手动格式化。
 - `lua/plugins/linter.lua` 使用 linter 聚合结果，在读文件、写文件、离开插入模式时触发。
-- `lua/plugins/highlight/treesitter.lua` 使用 parser 聚合结果，并在 parser 缺失时触发安装和重试。
+- `lua/plugins/highlight/treesitter.lua` 使用 parser 聚合结果启动高亮并安装缺失的 parser。
 - `lua/plugins/lsp/mason.lua` 使用 Mason 包聚合结果，在 Mason 注册表刷新后安装缺失包。
 - `lua/sources/language.lua` 读取语言规格列表，不需要手动维护语言索引。

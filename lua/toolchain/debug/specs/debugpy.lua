@@ -31,8 +31,9 @@ end
 ---Prefer active/project environments before system Python.
 ---@return string|dap.Abort
 local function python()
-  for _, env in ipairs({ vim.env.VIRTUAL_ENV, vim.env.CONDA_PREFIX }) do
-    if env then
+  for _, name in ipairs({ 'VIRTUAL_ENV', 'CONDA_PREFIX' }) do
+    local env = vim.env[name]
+    if env and env ~= '' then
       local path = python_executable(env)
       if vim.fn.executable(path) == 1 then
         return path

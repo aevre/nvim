@@ -67,7 +67,7 @@ Conform 的 `<leader>cf` 异步格式化，默认超时配置为 3000ms，允许
 
 nvim-lint 在 `BufReadPost`、`BufWritePost`、`InsertLeave` 上注册 100ms 防抖回调。ESLint 与 Oxlint 需满足工具规格中的配置文件条件；JavaScript/TypeScript 的 React filetype 被排除在这两项 CLI lint 映射之外，但 LSP 仍可能提供诊断。
 
-Treesitter 使用 `main` 分支，在 `BufReadPre`、`BufNewFile` 或 `VeryLazy` 加载。只有语言规格声明了 `treesitter` 的 filetype 才注册启动回调。先尝试启动已有 parser，失败时请求对应 parser 安装，每 100ms 重试，达到 300 次后报告失败。成功后设置 Treesitter 缩进和当前可见窗口的折叠表达式。独立的 CSS/HTML 文件未配置 Treesitter 自动启动；Vue 规格额外声明了 CSS/SCSS parser。
+Treesitter 使用 `main` 分支，在 `BufReadPre`、`BufNewFile` 或 `VeryLazy` 加载。启动回调只注册给 Treesitter 规格列出的 filetype。先尝试启动当前 buffer 的主 parser，再安装缺失的 parser 和依赖。安装成功后，对仍已加载、filetype 未变且尚未启动的相关 buffer 补启动一次。失败按 parser 只提示一次，不影响已启动的高亮。启动成功后设置该 buffer 的 Treesitter 缩进表达式。独立的 CSS/HTML 文件未配置 Treesitter 自动启动；Vue 规格额外声明了 CSS/SCSS parser。
 
 调试使用工具链中的 DAP 规格，仅增加 `nvim-dap` 和 `nvim-dap-view`；GDB 14.1+ 由系统提供，Delve、debugpy 和 JS 调试适配器按 filetype 选择 Mason 包。适配器行为、launch.json 支持、限制和测试见[工具链配置](toolchain.zh-CN.md#调试)。
 

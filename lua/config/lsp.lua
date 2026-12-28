@@ -49,7 +49,6 @@ local attached_keys = {
 	{ "gI", run_lsp("implementation", fzf("lsp_implementations")), desc = "Goto Implementation" },
 	{ "gy", run_lsp("type_definition", fzf("lsp_typedefs")), desc = "Goto T[y]pe Definition" },
 	{ "gD", run_lsp("declaration", fzf("lsp_declarations")), desc = "Goto Declaration" },
-	{ "K", require("toolchain").lsp.hover.open, desc = "Hover" },
 	{ "<leader>ca", run_lsp("code_action", vim.lsp.buf.code_action), mode = { "n", "x" }, desc = "Code Action" },
 	{ "<leader>cr", run_lsp("rename", vim.lsp.buf.rename), desc = "Rename" },
 	{ "<leader>cR", function()
@@ -83,6 +82,13 @@ vim.api.nvim_create_autocmd('LspAttach', {
     end
 
     Utils.keymap.add(attached_keys)
+
+    if client:supports_method('textDocument/hover', bufnr) then
+      vim.keymap.set('n', 'K', require('toolchain').lsp.hover.open, {
+        buffer = bufnr,
+        desc = 'Hover',
+      })
+    end
 
     -- [signature help]
     if client:supports_method('textDocument/signatureHelp') then

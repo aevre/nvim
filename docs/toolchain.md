@@ -90,9 +90,9 @@ Supported fields:
 
 Use the array form even when there is only one value, such as `{ "stylua" }`. Language specs are indexed by filetype in language-name order; aggregate queries deduplicate their results. If multiple specs declare the same filetype and formatters, their `formatter_mode` values must agree (including omitted mode versus `"first"`), otherwise loading the language module fails.
 
-The Treesitter plugin obtains the filetype list from the specifications and registers `FileType` callbacks for these types. It first tries to start an existing parser, then installs the parser declared by that language specification if startup fails. There is currently no additional base parser list, and all language parsers are not installed at startup in one batch. `typescriptreact` and `markdown.mdx` are filetypes and are not used directly as parser names in specifications.
+The Treesitter plugin obtains the filetype list from the specifications and registers `FileType` callbacks for these types. It starts the buffer's main parser if available before asking nvim-treesitter to install any missing parsers and dependencies for the filetype. There is no additional base parser list or startup installation of all language parsers. `typescriptreact` and `markdown.mdx` are filetypes, not parser names in the specifications.
 
-The plugin loads at `BufReadPre`, `BufNewFile`, or `VeryLazy`. After installation, it retries startup every 100ms and reports failure after 300 attempts. On success, it enables Treesitter indentation and folding expressions for visible windows. Languages without a `treesitter` field do not enter this automatic startup list.
+The plugin loads at `BufReadPre`, `BufNewFile`, or `VeryLazy`. After a successful installation, it attempts startup once for buffers that still have the same filetype and did not start before installation. Failures are reported once per parser and do not stop existing highlighting. Successful startup sets the buffer's Treesitter indentation expression.
 
 The concrete LSP commands, roots, settings, and server lifecycle behavior remain in the top-level `lsp/` directory. User-triggered behavior overrides are separate in `lua/toolchain/lsp/specs/` and do not change server startup configuration.
 
@@ -170,7 +170,7 @@ When changing linter configuration file detection rules, modify only the corresp
 
 These conditions apply to CLI formatters and linters. Same-named LSPs have separate root/configuration rules in `lsp/<name>.lua`; update those files too when changing both behaviors. For example, Oxlint LSP recognizes `oxlint.config.ts`, while the CLI condition only recognizes `.oxlintrc.json`; Oxfmt LSP does not share the formatter's no-configuration fallback.
 
-Languages declaring the Prettier/Biome/Oxfmt chain use `formatter_mode = "first"`, which adds `stop_after_first = true` to that filetype's Conform formatter list. This mode is not restricted to particular formatter names. Conform then runs the first available formatter in declaration order. Tool specifications still decide whether a formatter is available through their conditions. `graphql` and `handlebars` receive the same chain from the aggregate fallback but do not declare this mode. The Oxfmt condition's Prettier/Biome exclusion remains necessary: if those formatters are unavailable (for example, not installed), Conform can skip them and reach Oxfmt; removing the exclusion would change which formatter is selected.
+Languages declaring the Prettier/Biome/Oxfmt chain use `formatter_mode = "first"`, which adds `stop_after_first = true` to that filetype's Conform formatter list. This mode is not restricted to particular formatter names. Conform then runs the first available formatter in declaration order. Tool specifications still decide whether a formatter is available through their conditions. The Oxfmt condition's Prettier/Biome exclusion remains necessary: if those formatters are unavailable (for example, not installed), Conform can skip them and reach Oxfmt; removing the exclusion would change which formatter is selected.
 
 Whether a formatter is installed is determined by the Mason package list, while whether a formatter is effective for the current project is determined by Conform's `condition`; these two decisions are independent. A formatter declared by a language specification does not mean that it will run in every project.
 
@@ -244,7 +244,7 @@ Adding a language does not require modifying the language list or manually addin
 - Change whether a formatter or linter is available: modify its `formatter` or `linter` field in `toolchain/format/specs/<tool>.lua` or `toolchain/lint/specs/<tool>.lua`.
 - Change the LSP command, root, or settings: modify `lsp/<name>.lua`.
 - Change the Treesitter parser/filetype: modify `treesitter` / `filetypes` in the language specification.
-- Change the Treesitter startup, installation, and retry mechanism: modify `lua/plugins/highlight/treesitter.lua`.
+- Change the Treesitter startup and installation behavior: modify `lua/plugins/highlight/treesitter.lua`.
 - Add a formatter association: declare it in the language specification.
 
 Do not write project paths into language or tool specifications; these specifications must be reusable across different workspaces.
@@ -388,6 +388,6 @@ The manual Rust Cargo configuration still invokes `cargo metadata --no-deps --fo
 - `lua/config/lsp.lua` calls `toolchain.setup()` and handles LSP buffer attachment, diagnostics, keymaps, and supported hint features.
 - `lua/plugins/formatter.lua` uses the formatter aggregate results and tool conditions; it currently configures only manual formatting.
 - `lua/plugins/linter.lua` uses the linter aggregate results and triggers linting when reading files, writing files, and leaving insert mode.
-- `lua/plugins/highlight/treesitter.lua` uses the parser aggregate results and triggers installation and retries when a parser is missing.
+- `lua/plugins/highlight/treesitter.lua` uses the parser aggregate results to start highlighting and install missing parsers.
 - `lua/plugins/lsp/mason.lua` uses the Mason package aggregate results and installs missing packages after the Mason registry refreshes.
 - `lua/sources/language.lua` reads the language specification list and does not need to maintain a language index manually.
