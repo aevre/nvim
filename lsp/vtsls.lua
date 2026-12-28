@@ -42,39 +42,34 @@ return {
           },
         },
       },
-      typescript = {
-        preferences = {
-          preferTypeOnlyAutoImports = true,
-        },
-        format = {
-          insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces = true,
-        },
-        inlayHints = {
-          parameterNames = {
-            enabled = 'all',
-          },
-          functionLikeReturnTypes = {
-            enabled = true,
-          },
-        },
-        tsserver = {
-          experimental = {
-            enableProjectDiagnostics = true,
-          },
-        },
-        preferGoToSourceDefinition = true,
+    },
+    typescript = {
+      preferences = {
+        preferTypeOnlyAutoImports = true,
       },
-      javascript = {
-        format = {
-          insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces = true,
-        },
-        inlayHints = {
-          parameterNames = {
-            enabled = 'all',
-          },
-        },
-        preferGoToSourceDefinition = true,
+      format = {
+        insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces = true,
       },
+      inlayHints = {
+        parameterNames = {
+          enabled = 'all',
+        },
+        functionLikeReturnTypes = {
+          enabled = true,
+        },
+      },
+      preferGoToSourceDefinition = true,
+    },
+    javascript = {
+      format = {
+        insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces = true,
+      },
+      inlayHints = {
+        parameterNames = {
+          enabled = 'all',
+        },
+      },
+      preferGoToSourceDefinition = true,
     },
   },
   root_dir = function(bufnr, on_dir)
