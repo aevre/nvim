@@ -5,26 +5,16 @@ local state = require('lib.scroll.state')
 ---@class lib.scroll
 local M = {}
 
-local mouse_scrolling = false
+---@type integer?
+local mouse_scroll_win
 local function keycode(key)
   return vim.api.nvim_replace_termcodes(key, true, true, true)
 end
 
-local on_key_callbacks = {}
-local on_key_ns
-local function on_key(key, callback)
-  local code = keycode(key)
-  on_key_callbacks[code] = on_key_callbacks[code] or {}
-  table.insert(on_key_callbacks[code], callback)
-  on_key_ns = on_key_ns
-    or vim.on_key(function(resolved, typed)
-      for _, cb in ipairs(on_key_callbacks[typed or resolved] or {}) do
-        pcall(cb, typed)
-      end
-    end)
-end
-
+local on_key_ns = vim.api.nvim_create_namespace('core_scroll')
 local SCROLL_UP, SCROLL_DOWN = keycode('<c-y>'), keycode('<c-e>')
+local WHEEL_UP, WHEEL_DOWN =
+  keycode('<ScrollWheelUp>'), keycode('<ScrollWheelDown>')
 
 ---@type boolean
 M.enabled = false
@@ -85,12 +75,34 @@ function M.enable()
 
   local group = vim.api.nvim_create_augroup('core_scroll', { clear = true })
 
-  on_key('<ScrollWheelDown>', function()
-    mouse_scrolling = true
-  end)
-  on_key('<ScrollWheelUp>', function()
-    mouse_scrolling = true
-  end)
+  local function finish_scroll()
+    local current = state.all()[vim.api.nvim_get_current_win()]
+    if current and current.animation and current:valid() then
+      current:finish()
+    end
+  end
+  vim.on_key(function(key)
+    if key == WHEEL_UP or key == WHEEL_DOWN then
+      mouse_scroll_win = vim.fn.getmousepos().winid
+    elseif (key == 'n' or key == 'N') and vim.fn.mode(1) == 'n' then
+      -- Search from the previous match, not the cursor in an animation frame.
+      finish_scroll()
+    end
+  end, on_key_ns)
+
+  vim.api.nvim_create_autocmd('SafeState', {
+    group = group,
+    callback = function()
+      -- A wheel event at a scroll boundary may not emit WinScrolled.
+      mouse_scroll_win = nil
+    end,
+  })
+
+  vim.api.nvim_create_autocmd('CmdlineEnter', {
+    group = group,
+    pattern = { '/', '?' },
+    callback = finish_scroll,
+  })
 
   vim.api.nvim_create_autocmd('BufWinEnter', {
     group = group,
@@ -137,10 +149,13 @@ function M.enable()
 
   vim.api.nvim_create_autocmd('CmdlineLeave', {
     group = group,
-    callback = function(ev)
-      if (ev.file == '/' or ev.file == '?') and vim.o.incsearch then
-        for _, win in ipairs(vim.fn.win_findbuf(ev.buf)) do
-          state.reset(win)
+    pattern = { '/', '?' },
+    callback = function()
+      if vim.o.incsearch and not vim.v.event.abort then
+        -- Keep the confirmed preview as the baseline for the next scroll.
+        local current = state.get(vim.api.nvim_get_current_win())
+        if current then
+          current:update()
         end
       end
     end,
@@ -172,13 +187,9 @@ function M.disable()
     return
   end
   M.enabled = false
-  mouse_scrolling = false
+  mouse_scroll_win = nil
   state.clear()
-  if on_key_ns then
-    vim.on_key(nil, on_key_ns)
-    on_key_ns = nil
-  end
-  on_key_callbacks = {}
+  vim.on_key(nil, on_key_ns)
   if debug_timer and debug_timer:is_active() then
     debug_timer:stop()
   end
@@ -221,6 +232,11 @@ end
 
 ---@param win integer
 function M.check(win)
+  local cmdtype = vim.fn.getcmdtype()
+  -- Incsearch temporarily moves the view and restores it when the prompt exits.
+  if cmdtype == '/' or cmdtype == '?' then
+    return
+  end
   local current = state.get(win)
   if not current then
     return
@@ -232,9 +248,9 @@ function M.check(win)
     current:stop()
     return
   end
-  if mouse_scrolling then
+  if mouse_scroll_win == win then
     current:stop()
-    mouse_scrolling = false
+    mouse_scroll_win = nil
     stats.mousescroll = stats.mousescroll + 1
     current.current = vim.deepcopy(current.view)
     return
@@ -297,14 +313,11 @@ function M.check(win)
       current:stop()
       return
     end
+    if ctx.done then
+      current:finish()
+      return
+    end
     vim.api.nvim_win_call(win, function()
-      if ctx.done then
-        ---@diagnostic disable-next-line: param-type-mismatch
-        vim.fn.winrestview(current.target)
-        current:update()
-        current:stop()
-        return
-      end
       local count = vim.v.count
       local commands = {}
       local scroll_target = math.floor(value)

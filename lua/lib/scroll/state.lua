@@ -66,6 +66,15 @@ function State:stop()
   end
 end
 
+function State:finish()
+  self:stop()
+  vim.api.nvim_win_call(self.win, function()
+    ---@diagnostic disable-next-line: param-type-mismatch
+    vim.fn.winrestview(self.target)
+    self:update()
+  end)
+end
+
 ---@param self lib.scroll.State
 ---@param opts? table<string, any>
 function State:wo(opts)
