@@ -55,13 +55,7 @@ local languages = require('toolchain.specs').load('lang', function(spec)
     and (spec.debug == nil or vim.islist(spec.debug))
     and (
       spec.formatter_mode == nil
-      or (
-        spec.formatter_mode == 'first'
-        and spec.formatters ~= nil
-        and vim.iter(spec.formatters):any(function(name)
-          return vim.tbl_contains({ 'prettier', 'biome', 'oxfmt' }, name)
-        end)
-      )
+      or (spec.formatter_mode == 'first' and spec.formatters ~= nil)
     )
 end)
 ---@type table<string, boolean>

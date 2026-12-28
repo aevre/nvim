@@ -74,7 +74,7 @@ Supported fields:
 | ---------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | `filetypes`            | `string[]` | The Neovim filetype corresponding to the language; required.                                 |
 | `formatters`           | `string[]` | The Conform formatter names for the language.                                                |
-| `formatter_mode`       | `"first"`  | Stop after the first available formatter; only for Prettier/Biome/Oxfmt declarations.        |
+| `formatter_mode`       | `"first"`  | Stop after the first available formatter when formatters are declared.                        |
 | `linters`              | `string[]` | The nvim-lint linter names for the language.                                                 |
 | `lint_filetypes`       | `string[]` | The filetypes on which linting actually runs; uses `filetypes` when omitted.                 |
 | `lsp`                  | `string[]` | The LSP names to enable on demand when opening the corresponding filetype.                   |
@@ -164,7 +164,7 @@ When changing linter configuration file detection rules, modify only the corresp
 
 These conditions apply to CLI formatters and linters. Same-named LSPs have separate root/configuration rules in `lsp/<name>.lua`; update those files too when changing both behaviors. For example, Oxlint LSP recognizes `oxlint.config.ts`, while the CLI condition only recognizes `.oxlintrc.json`; Oxfmt LSP does not share the formatter's no-configuration fallback.
 
-Languages declaring the Prettier/Biome/Oxfmt chain use `formatter_mode = "first"`, which adds `stop_after_first = true` to that filetype's Conform formatter list. Conform then runs the first available formatter in declaration order. Tool specifications still decide whether a formatter is available through their conditions. `graphql` and `handlebars` receive the same chain from the aggregate fallback but do not declare this mode. The Oxfmt condition's Prettier/Biome exclusion remains necessary: if those formatters are unavailable (for example, not installed), Conform can skip them and reach Oxfmt; removing the exclusion would change which formatter is selected.
+Languages declaring the Prettier/Biome/Oxfmt chain use `formatter_mode = "first"`, which adds `stop_after_first = true` to that filetype's Conform formatter list. This mode is not restricted to particular formatter names. Conform then runs the first available formatter in declaration order. Tool specifications still decide whether a formatter is available through their conditions. `graphql` and `handlebars` receive the same chain from the aggregate fallback but do not declare this mode. The Oxfmt condition's Prettier/Biome exclusion remains necessary: if those formatters are unavailable (for example, not installed), Conform can skip them and reach Oxfmt; removing the exclusion would change which formatter is selected.
 
 Whether a formatter is installed is determined by the Mason package list, while whether a formatter is effective for the current project is determined by Conform's `condition`; these two decisions are independent. A formatter declared by a language specification does not mean that it will run in every project.
 
