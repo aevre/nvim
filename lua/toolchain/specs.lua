@@ -3,7 +3,7 @@ local M = {}
 ---Load and validate every Lua specification in a toolchain category.
 ---Files are sorted before loading so aggregation order and validation failures are deterministic.
 ---@generic T
----@param kind "lang"|"format"|"lint"|"debug" Specification directory name.
+---@param kind "lang"|"format"|"lint"|"debug"|"lsp" Specification directory name.
 ---@param validate fun(spec: unknown): boolean Category-specific structural validator.
 ---@return table<string, T> specs Specifications keyed by filename without extension.
 function M.load(kind, validate)

@@ -13,12 +13,14 @@
 ---@field format ToolchainFormat
 ---@field lint ToolchainLint
 ---@field mason ToolchainMason
+---@field lsp ToolchainLsp
 local M = {}
 
 M.lang = require('toolchain.lang')
 M.format = require('toolchain.format')
 M.lint = require('toolchain.lint')
 M.mason = require('toolchain.mason')
+M.lsp = require('toolchain.lsp')
 
 ---Register language-driven services such as lazy LSP activation.
 function M.setup()

@@ -13,19 +13,21 @@
 
 The public entry point is provided by `require("toolchain")`:
 
-| Method                         | Return value                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `setup()`                      | Registers an autocommand that lazily enables LSP by `FileType`.                                        |
-| `get_formatters()`             | Aggregates `filetype -> formatter[]` from language specifications.                                     |
-| `get_formatter_configs()`      | Returns the Conform formatter conditions provided by tool specifications.                              |
-| `get_linters()`                | Aggregates `filetype -> linter[]` from language specifications.                                        |
-| `get_linter_configs()`         | Returns the nvim-lint linter conditions provided by tool specifications.                               |
-| `setup_debug(opts)`            | Registers adapters/configurations and optional project provider.                                       |
-| `get_treesitter()`             | Returns the parsers declared by language specifications and the filetypes used to start those parsers. |
-| `get_language_by_filetype(ft)` | Merges the language specifications declaring that filetype; returns nil when none exists.              |
-| `get_mason_packages(ft)`       | Returns the Mason package names corresponding to language tools and extra tools.                       |
+| Method                                                    | Return value                                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `setup()`                                                 | Registers an autocommand that lazily enables LSP by `FileType`.                                        |
+| `get_formatters()`                                        | Aggregates `filetype -> formatter[]` from language specifications.                                     |
+| `get_formatter_configs()`                                 | Returns the Conform formatter conditions provided by tool specifications.                              |
+| `get_linters()`                                           | Aggregates `filetype -> linter[]` from language specifications.                                        |
+| `get_linter_configs()`                                    | Returns the nvim-lint linter conditions provided by tool specifications.                               |
+| `setup_debug(opts)`                                       | Registers adapters/configurations and optional project provider.                                       |
+| `get_treesitter()`                                        | Returns the parsers declared by language specifications and the filetypes used to start those parsers. |
+| `get_language_by_filetype(ft)`                            | Merges the language specifications declaring that filetype; returns nil when none exists.              |
+| `get_mason_packages(ft)`                                  | Returns the Mason package names corresponding to language tools and extra tools.                       |
+| `lsp.get(client, feature)` / `lsp.run(feature, fallback)` | Reads or dispatches a per-client behavior override.                                                    |
+| `lsp.hover.open()`                                        | Requests, merges, and displays hover results; `+`/`-` expand or collapse supported results.            |
 
-Language specifications only describe the relationship between languages and tools; tool conditions, LSP startup arguments, and UI behavior are handled respectively by `format/specs/` / `lint/specs/`, `lsp/`, and plugin configuration.
+Language specifications only describe the relationship between languages and tools; tool conditions and LSP startup arguments remain in `format/specs/` / `lint/specs/` and top-level `lsp/`. Optional behavior overrides live in `toolchain/lsp/specs/<client-name>.lua`; absent overrides preserve existing key behavior.
 
 ## Directory Structure
 
@@ -34,6 +36,10 @@ lua/toolchain/
 ├── init.lua
 ├── specs.lua
 ├── project.lua
+├── lsp/
+│   ├── init.lua
+│   ├── hover.lua
+│   └── specs/*.lua
 ├── mason.lua
 ├── lang/
 │   ├── init.lua
@@ -74,7 +80,7 @@ Supported fields:
 | ---------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | `filetypes`            | `string[]` | The Neovim filetype corresponding to the language; required.                                 |
 | `formatters`           | `string[]` | The Conform formatter names for the language.                                                |
-| `formatter_mode`       | `"first"`  | Stop after the first available formatter when formatters are declared.                        |
+| `formatter_mode`       | `"first"`  | Stop after the first available formatter when formatters are declared.                       |
 | `linters`              | `string[]` | The nvim-lint linter names for the language.                                                 |
 | `lint_filetypes`       | `string[]` | The filetypes on which linting actually runs; uses `filetypes` when omitted.                 |
 | `lsp`                  | `string[]` | The LSP names to enable on demand when opening the corresponding filetype.                   |
@@ -88,7 +94,7 @@ The Treesitter plugin obtains the filetype list from the specifications and regi
 
 The plugin loads at `BufReadPre`, `BufNewFile`, or `VeryLazy`. After installation, it retries startup every 100ms and reports failure after 300 attempts. On success, it enables Treesitter indentation and folding expressions for visible windows. Languages without a `treesitter` field do not enter this automatic startup list.
 
-The concrete LSP commands, roots, settings, and special behavior remain in the top-level `lsp/` directory:
+The concrete LSP commands, roots, settings, and server lifecycle behavior remain in the top-level `lsp/` directory. User-triggered behavior overrides are separate in `lua/toolchain/lsp/specs/` and do not change server startup configuration.
 
 ```text
 lsp/pyright.lua
@@ -263,6 +269,14 @@ LSPs are enabled by `FileType`: when a name mapping exists, the package must fir
 Language filetypes trigger the first `vim.lsp.enable(name)` call; the server is then enabled globally. Its own filetypes and root rules determine later attachments. For example, opening Go first enables gopls, which can then attach to `gomod`, `gowork`, and `gotmpl` buffers even though those types are not in the Go language specification.
 
 `lsp/emmylua.lua`, `lsp/nushell.lua`, and `lsp/stylua.lua` are not currently enabled by language specifications. Java uses native `vim.lsp` with layered multi-module/single-module roots, shared cache configuration, and a distinct hashed `-data` workspace per absolute project root. `JDTLS_JVM_ARGS` is forwarded as space-separated `--jvm-arg` values. `nvim-jdtls` is not installed; java-debug/vscode-java-test bundles and their Java-specific commands are not configured.
+
+## LSP Behavior Overrides
+
+`require("toolchain").lsp.get(client_name, feature)` returns a spec override or `nil`. `lsp.run(feature, fallback)` examines clients attached to the current buffer: no override calls the fallback; one override receives `(client, bufnr, fallback)`; multiple overrides notify a conflict and use the fallback. If an override throws synchronously, the fallback runs once. Async overrides must call the supplied fallback themselves when their request fails. Hover is dispatched separately: `lsp.hover.open()` handles standard hover and optional per-client hover overrides with `(client, bufnr, params, level, callback)`; overrides return content and whether verbosity can increase, without opening UI.
+
+Each LSP spec maps supported feature names to functions. The validator rejects all other keys and non-function values. `lua/toolchain/lsp/init.lua` and `lua/toolchain/lsp/hover.lua` must not contain server names, filetype names, or server-specific branches. Each server's override checks its own filetype, document position, version, and other applicability conditions. If it does not apply, it calls the fallback or reports that expansion is unsupported. If the existing contract cannot express a requirement, explain the limitation and propose a solution before adding fields.
+
+`K` merges standard `textDocument/hover` results from all supporting clients. With the hover window focused, `+` asks clients with an override and a non-empty result for the next verbosity level and replaces only their own results. A hover override reports unsupported with `callback(nil, nil, false)`: the current content stays in place, no error is logged, and further expansion is disabled for that client in the window. Request failures also retain the current content and disable expansion. `-` restores the previous cached level, including the original standard result at level 0. The vtsls override checks the original request position: in Vue templates, `+` leaves the content unchanged without sending a quickinfo request.
 
 ## Debugging
 
