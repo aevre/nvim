@@ -2,11 +2,10 @@
 ---@param names string[]
 ---@return boolean
 local function has_any_config(ctx, names)
-  return #vim.fs.find(names, {
-    path = vim.fs.dirname(ctx.filename),
-    upward = true,
-    stop = vim.uv.os_homedir(),
-  }) > 0
+  return require('toolchain.project').has_config(
+    names,
+    vim.fs.dirname(ctx.filename)
+  )
 end
 
 local configs = {

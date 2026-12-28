@@ -16,11 +16,7 @@ return {
     ---@param ctx LintContext
     ---@return boolean
     condition = function(ctx)
-      return #vim.fs.find(configs, {
-        path = ctx.dirname,
-        upward = true,
-        stop = vim.uv.os_homedir(),
-      }) > 0
+      return require('toolchain.project').has_config(configs, ctx.dirname)
     end,
   },
 }

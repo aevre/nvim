@@ -1,5 +1,6 @@
 ---@type LanguageSpec
 return {
+  formatter_mode = 'first',
   debug = {
     {
       adapter = 'js-debug',

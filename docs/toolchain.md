@@ -33,6 +33,7 @@ Language specifications only describe the relationship between languages and too
 lua/toolchain/
 ├── init.lua
 ├── specs.lua
+├── project.lua
 ├── mason.lua
 ├── lang/
 │   ├── init.lua
@@ -73,6 +74,7 @@ Supported fields:
 | ---------------------- | ---------- | -------------------------------------------------------------------------------------------- |
 | `filetypes`            | `string[]` | The Neovim filetype corresponding to the language; required.                                 |
 | `formatters`           | `string[]` | The Conform formatter names for the language.                                                |
+| `formatter_mode`       | `"first"`  | Stop after the first available formatter; only for Prettier/Biome/Oxfmt declarations.        |
 | `linters`              | `string[]` | The nvim-lint linter names for the language.                                                 |
 | `lint_filetypes`       | `string[]` | The filetypes on which linting actually runs; uses `filetypes` when omitted.                 |
 | `lsp`                  | `string[]` | The LSP names to enable on demand when opening the corresponding filetype.                   |
@@ -80,7 +82,7 @@ Supported fields:
 | `treesitter`           | `string[]` | The Treesitter parser names to install and enable.                                           |
 | `treesitter_filetypes` | `string[]` | Additional filetypes that start those parsers without inheriting the language's other tools. |
 
-Use the array form even when there is only one value, such as `{ "stylua" }`. When multiple language specifications declare the same filetype, formatter, linter, LSP, and Treesitter aggregate queries deduplicate the results.
+Use the array form even when there is only one value, such as `{ "stylua" }`. Language specs are indexed by filetype in language-name order; aggregate queries deduplicate their results. If multiple specs declare the same filetype and formatters, their `formatter_mode` values must agree (including omitted mode versus `"first"`), otherwise loading the language module fails.
 
 The Treesitter plugin obtains the filetype list from the specifications and registers `FileType` callbacks for these types. It first tries to start an existing parser, then installs the parser declared by that language specification if startup fails. There is currently no additional base parser list, and all language parsers are not installed at startup in one batch. `typescriptreact` and `markdown.mdx` are filetypes and are not used directly as parser names in specifications.
 
@@ -138,7 +140,7 @@ lua/toolchain/format/specs/biome.lua
 lua/toolchain/format/specs/oxfmt.lua
 ```
 
-Configuration detection searches upward from the current file's directory, with the home directory as the stop boundary, and only recognizes the filenames listed in each tool spec. It does not inspect `package.json` fields; unlisted names such as `.prettierrc.cjs` or `eslint.config.ts` are not recognized. An unrecognized Prettier configuration therefore does not prevent Oxfmt's fallback.
+Configuration detection uses `toolchain.project.has_config(names, dir)`, searching upward from the supplied directory with the home directory as the stop boundary, and only recognizes the filenames listed in each tool spec. It does not inspect `package.json` fields; unlisted names such as `.prettierrc.cjs` or `eslint.config.ts` are not recognized. An unrecognized Prettier configuration therefore does not prevent Oxfmt's fallback.
 
 When changing CLI formatter configuration file detection rules, modify the corresponding tool specification. Do not write the condition logic back into `lua/plugins/formatter.lua`.
 
@@ -162,7 +164,7 @@ When changing linter configuration file detection rules, modify only the corresp
 
 These conditions apply to CLI formatters and linters. Same-named LSPs have separate root/configuration rules in `lsp/<name>.lua`; update those files too when changing both behaviors. For example, Oxlint LSP recognizes `oxlint.config.ts`, while the CLI condition only recognizes `.oxlintrc.json`; Oxfmt LSP does not share the formatter's no-configuration fallback.
 
-Conform still uses the default behavior of the formatter list: if multiple formatter conditions are satisfied and `stop_after_first = true` is not set when calling it, Conform may execute multiple formatters in sequence. Tool specifications only decide whether a tool is available; they do not change this execution strategy.
+Languages declaring the Prettier/Biome/Oxfmt chain use `formatter_mode = "first"`, which adds `stop_after_first = true` to that filetype's Conform formatter list. Conform then runs the first available formatter in declaration order. Tool specifications still decide whether a formatter is available through their conditions. `graphql` and `handlebars` receive the same chain from the aggregate fallback but do not declare this mode. The Oxfmt condition's Prettier/Biome exclusion remains necessary: if those formatters are unavailable (for example, not installed), Conform can skip them and reach Oxfmt; removing the exclusion would change which formatter is selected.
 
 Whether a formatter is installed is determined by the Mason package list, while whether a formatter is effective for the current project is determined by Conform's `condition`; these two decisions are independent. A formatter declared by a language specification does not mean that it will run in every project.
 
