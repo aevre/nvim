@@ -4,6 +4,7 @@ local namespace = api.nvim_create_namespace('hover')
 local states = {}
 local generation = 0
 local cancel_initial
+local request_timeout_ms = 3000
 
 local function is_current(state)
   if
@@ -220,7 +221,7 @@ local function expand(state, item)
     finish('superseded', nil, nil, true)
   end
   timer:start(
-    3000,
+    request_timeout_ms,
     0,
     vim.schedule_wrap(function()
       finish('LSP hover request timed out', nil, nil, true)
@@ -295,8 +296,13 @@ function M.open(config)
         vim.w[win][config.focus_id] == bufnr
         and api.nvim_win_get_config(win).relative ~= ''
       then
-        api.nvim_set_current_win(win)
-        return
+        local state = states[api.nvim_win_get_buf(win)]
+        if state and state.winid == win and not is_current(state) then
+          api.nvim_win_close(win, true)
+        else
+          api.nvim_set_current_win(win)
+          return
+        end
       end
     end
   end
@@ -304,7 +310,6 @@ function M.open(config)
   generation = generation + 1
   if cancel_initial then
     cancel_initial()
-    cancel_initial = nil
   end
   for _, state in pairs(states) do
     for _, item in ipairs(state.items) do
@@ -314,7 +319,8 @@ function M.open(config)
     end
   end
   local method = 'textDocument/hover'
-  if #vim.lsp.get_clients({ bufnr = bufnr, method = method }) == 0 then
+  local clients = vim.lsp.get_clients({ bufnr = bufnr, method = method })
+  if #clients == 0 then
     no_information(config)
     return
   end
@@ -327,17 +333,24 @@ function M.open(config)
     config = config,
     items = {},
   }
-  local params = {}
-  cancel_initial = vim.lsp.buf_request_all(bufnr, method, function(client)
-    local position =
-      vim.lsp.util.make_position_params(source_win, client.offset_encoding)
-    params[client.id] = position
-    return position
-  end, function(results)
-    if state.generation == generation then
-      cancel_initial = nil
+  local results, pending = {}, {}
+  local timer
+  local finished, dispatching = false, true
+  local function finish(discard)
+    if finished then
+      return
     end
-    if not is_current(state) then
+    finished = true
+    cancel_initial = nil
+    if timer and not timer:is_closing() then
+      timer:close()
+    end
+    for client, id in pairs(pending) do
+      if client.requests[id] then
+        client:cancel_request(id)
+      end
+    end
+    if discard or not is_current(state) then
       return
     end
     local cancelled = false
@@ -347,7 +360,7 @@ function M.open(config)
     for _, id in ipairs(ids) do
       local response = results[id]
       local client = vim.lsp.get_client_by_id(id)
-      local err = response.error or response.err
+      local err = response.err
       local result = response.result
       if is_cancelled(err) then
         cancelled = true
@@ -356,7 +369,7 @@ function M.open(config)
       elseif client and #result_lines(result) > 0 then
         state.items[#state.items + 1] = {
           client = client,
-          params = params[id],
+          params = response.params,
           override = lsp.get(client.name, 'hover'),
           level = 0,
           levels = { [0] = result },
@@ -366,7 +379,42 @@ function M.open(config)
     if #state.items > 0 or not cancelled then
       render(state)
     end
-  end)
+  end
+
+  cancel_initial = function()
+    finish(true)
+  end
+  for _, client in ipairs(clients) do
+    if finished then
+      break
+    end
+    local params =
+      vim.lsp.util.make_position_params(source_win, client.offset_encoding)
+    local ok, id = client:request(method, params, function(err, result)
+      if finished or results[client.id] then
+        return
+      end
+      results[client.id] = { err = err, result = result, params = params }
+      pending[client] = nil
+      if not dispatching and not next(pending) then
+        finish()
+      end
+    end, bufnr)
+    -- In-process clients can reply before request() returns its ID.
+    if ok and id and not results[client.id] then
+      if finished then
+        client:cancel_request(id)
+      else
+        pending[client] = id
+      end
+    end
+  end
+  dispatching = false
+  if not next(pending) then
+    finish()
+  elseif not finished then
+    timer = vim.defer_fn(finish, request_timeout_ms)
+  end
 end
 
 return M

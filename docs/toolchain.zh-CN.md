@@ -315,6 +315,10 @@ gopls 后，它还可附着到 `gomod`、`gowork`、`gotmpl` buffer，尽管 Go 
 `lsp/emmylua.lua`、`lsp/nushell.lua`、`lsp/stylua.lua` 当前没有被语言规格启用。
 Java 使用原生 `vim.lsp`，配置分层多模块/单模块 root、共享 cache configuration 和按绝对路径散列的独立 `-data` workspace。`JDTLS_JVM_ARGS` 按空白拆分为 `--jvm-arg` 参数。已移除 `nvim-jdtls`；尚未接入 java-debug/vscode-java-test bundles 及其扩展命令。
 
+## LSP 悬浮提示
+
+`K` 向支持 `textDocument/hover` 的 client 发标准请求，最多等待 3 秒。到期后显示已收到的结果，取消未完成的请求并忽略迟到回复。再次按 `K` 会聚焦仍有效的浮窗；若已过期，则重新请求。聚焦浮窗后，`+` 才请求支持的扩展信息。
+
 ## 调试
 
 `lua/toolchain/debug/specs/*.lua` 中的 `DebugSpec` 定义 adapter 表或 factory、configurations 和可选 DAP `type`（默认取规格文件名）。语言规格的 `debug` 可写 adapter ID 字符串，或 `{ adapter, defaults = false, configurations }`；默认配置会包含，显式配置追加，`defaults = false` 时仅使用显式配置。C、C++、Rust 共用 GDB。
