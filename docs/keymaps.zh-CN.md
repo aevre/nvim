@@ -122,40 +122,40 @@
 | `<leader>cc`                | `n`   | 运行 codelens（client 支持时）                   |
 | `<leader>cA`                | `n`   | Source Action                                    |
 
-来源：[lsp.lua](../lua/config/lsp.lua)、[diagnostic.lua](../lua/config/keymaps/diagnostic.lua)。导航、重命名和 code action 等映射在 LSP 连接后全局注册。签名帮助、inlay hints 和 codelens 的映射按语言服务能力注册。
+来源：[lsp.lua](../lua/config/lsp.lua)、[diagnostic.lua](../lua/config/keymaps/diagnostic.lua)。导航、重命名和 code action 等映射只为已连接 LSP 的缓冲区注册，最后一个客户端断开时移除。Hover、签名帮助、inlay hints 和 codelens 的映射在最后一个支持该功能的客户端断开时移除。
 
 ## 终端、Git、插件与会话
 
-| 按键                        | 模式  | 用途                                       |
-| --------------------------- | ----- | ------------------------------------------ |
-| `<leader>ts`                | `n`   | 选择终端                                   |
-| `<leader>tf`                | `n`   | 切换浮动终端                               |
-| `<leader>tk/tj/th/tl`       | `n`   | 切换上 / 下 / 左 / 右侧终端                |
-| `<leader>tm`                | `n`   | 浮动 `rmpc`                                |
-| `<leader>gg`                | `n`   | Lazygit                                    |
-| `<leader>jj`                | `n`   | 搜索 Jujutsu 改动文件                      |
-| `<leader>jL` / `<leader>jl` | `n`   | Jujutsu 日志 / 全历史视图（最多 1000 条）  |
-| `<leader>jbc`               | `n`   | 创建 Jujutsu bookmark                     |
-| `<leader>jpb`               | `n`   | 选择并推送一个本地 bookmark（含首次推送）  |
-| `<leader>jpp`               | `n`   | 按 Jujutsu 默认范围推送                    |
-| `<leader>jpr` / `<leader>jpl` | `n` | 打开当前 bookmark 的 PR / 先选择 bookmark |
-| `<leader>pu`                | `n`   | 调用 `vim.pack.update()`（不是 Lazy 更新） |
-| `jk`                        | `t`   | 本配置的终端窗口 / rmpc 返回普通模式       |
-| `<leader>L`                 | `n`   | Lazy                                       |
-| `<leader>qs` / `<leader>qS` | `n`   | 恢复 / 选择会话                            |
-| `<leader>ql`                | `n`   | 恢复最近会话                               |
-| `<leader>qw`                | `n`   | 保存当前会话（`SessionSave`）              |
-| `<leader>qd`                | `n`   | 选择并删除会话                             |
-| `<leader>qD`                | `n`   | 删除当前活动会话                           |
-| `<leader>qr`                | `n`   | 重命名当前活动会话                         |
-| `<leader>qR`                | `n`   | 选择会话并重命名                           |
-| `<leader>v`                 | `n,x` | Yank 历史                                  |
-| `[y` / `]y`                 | `n`   | 循环 Yank 历史                             |
-| `y`、`p`、`P`、`gp`、`gP`   | `n,x` | Yanky 复制与粘贴                           |
-| `<leader>uk`                | `n`   | 切换 Screenkey                             |
-| `<leader>cm`                | `n`   | Mason                                      |
-| `<leader>cf`                | `n`   | 格式化                                     |
-| `<leader>cD`                | `n`   | CodeDiff                                   |
+| 按键                          | 模式  | 用途                                       |
+| ----------------------------- | ----- | ------------------------------------------ |
+| `<leader>ts`                  | `n`   | 选择终端                                   |
+| `<leader>tf`                  | `n`   | 切换浮动终端                               |
+| `<leader>tk/tj/th/tl`         | `n`   | 切换上 / 下 / 左 / 右侧终端                |
+| `<leader>tm`                  | `n`   | 浮动 `rmpc`                                |
+| `<leader>gg`                  | `n`   | Lazygit                                    |
+| `<leader>jj`                  | `n`   | 搜索 Jujutsu 改动文件                      |
+| `<leader>jL` / `<leader>jl`   | `n`   | Jujutsu 日志 / 全历史视图（最多 1000 条）  |
+| `<leader>jbc`                 | `n`   | 创建 Jujutsu bookmark                      |
+| `<leader>jpb`                 | `n`   | 选择并推送一个本地 bookmark（含首次推送）  |
+| `<leader>jpp`                 | `n`   | 按 Jujutsu 默认范围推送                    |
+| `<leader>jpr` / `<leader>jpl` | `n`   | 打开当前 bookmark 的 PR / 先选择 bookmark  |
+| `<leader>pu`                  | `n`   | 调用 `vim.pack.update()`（不是 Lazy 更新） |
+| `jk`                          | `t`   | 本配置的终端窗口 / rmpc 返回普通模式       |
+| `<leader>L`                   | `n`   | Lazy                                       |
+| `<leader>qs` / `<leader>qS`   | `n`   | 恢复 / 选择会话                            |
+| `<leader>ql`                  | `n`   | 恢复最近会话                               |
+| `<leader>qw`                  | `n`   | 保存当前会话（`SessionSave`）              |
+| `<leader>qd`                  | `n`   | 选择并删除会话                             |
+| `<leader>qD`                  | `n`   | 删除当前活动会话                           |
+| `<leader>qr`                  | `n`   | 重命名当前活动会话                         |
+| `<leader>qR`                  | `n`   | 选择会话并重命名                           |
+| `<leader>v`                   | `n,x` | Yank 历史                                  |
+| `[y` / `]y`                   | `n`   | 循环 Yank 历史                             |
+| `y`、`p`、`P`、`gp`、`gP`     | `n,x` | Yanky 复制与粘贴                           |
+| `<leader>uk`                  | `n`   | 切换 Screenkey                             |
+| `<leader>cm`                  | `n`   | Mason                                      |
+| `<leader>cf`                  | `n`   | 格式化                                     |
+| `<leader>cD`                  | `n`   | CodeDiff                                   |
 
 Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p` 推送其 bookmark，按 `o` 打开 PR。刚创建的 bookmark 也可以从任意普通缓冲区用 `<leader>jpb` 选择并首次推送。
 
@@ -163,15 +163,15 @@ Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p
 
 ## 项目任务
 
-| 按键 | 模式 | 用途 |
-| --- | --- | --- |
-| `<leader>tt` | `n` | 选择并运行任务 |
-| `<leader>tc` | `n` | 创建任务 |
-| `<leader>to` | `n` | 查看任务输出 |
-| `<leader>tx` | `n` | 选择要停止的任务 |
-| `<leader>td` | `n` | 选择任务，清除该任务已结束的记录 |
-| `<leader>tD` | `n` | 清除当前项目所有已结束的记录 |
-| `x` / `q` | `n` | 停止当前显示的任务 / 关闭输出窗口 |
+| 按键         | 模式 | 用途                              |
+| ------------ | ---- | --------------------------------- |
+| `<leader>tt` | `n`  | 选择并运行任务                    |
+| `<leader>tc` | `n`  | 创建任务                          |
+| `<leader>to` | `n`  | 查看任务输出                      |
+| `<leader>tx` | `n`  | 选择要停止的任务                  |
+| `<leader>td` | `n`  | 选择任务，清除该任务已结束的记录  |
+| `<leader>tD` | `n`  | 清除当前项目所有已结束的记录      |
+| `x` / `q`    | `n`  | 停止当前显示的任务 / 关闭输出窗口 |
 
 [任务键位](../lua/config/keymaps/task.lua) · [任务文档](lib/task.zh-CN.md)
 
@@ -224,7 +224,7 @@ Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p
 | `g?`                          | Oil `n`                               | 帮助                                                   |
 | `<CR>` / `\` / `\|` / `<C-t>` | Oil `n,v,o`                           | 当前项打开 / 水平 / 垂直 / 新标签页                    |
 | `<C-r>` / `<C-p>`             | Oil `n,v,o`                           | 刷新 / 预览                                            |
-| `<C-c>` / `-`                 | Oil `n`                               | 关闭                                                   |
+| `<C-c>` / `-` / `q`           | Oil `n`                               | 关闭                                                   |
 | `zh` / `gh`                   | Oil `n` / `n,v,o`                     | 切换隐藏文件可见性 / 自定义 dotfile 与 gitignored 过滤 |
 | `` ` `` / `~`                 | Oil `n`                               | 切换到目录 / tab 目录                                  |
 | `gs` / `gx` / `<BS>` / `gd`   | Oil `n` / `n,v,o` / `n,v,o` / `n,v,o` | 排序 / 外部打开 / 父目录 / 文件详情                    |

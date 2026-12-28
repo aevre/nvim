@@ -10,7 +10,7 @@ M.insert_package_json = function(root_files, field, fname)
   )
 end
 
---- @param root_files string[] List of root-marker files to append to.
+--- @param root_files string[] Base root markers; the input is not modified.
 --- @param new_names string[] Potential root-marker filenames (e.g. `{ 'package.json', 'package.json5' }`) to inspect for the given `field`.
 --- @param field string|string[] Field(s) to search for in the given `new_names` files.
 --- @param fname string Full path of the current buffer name to start searching upwards from.
@@ -22,6 +22,7 @@ M.root_markers_with_field = function(
   fname,
   match_mode
 )
+  root_files = vim.list_slice(root_files)
   local path = vim.fn.fnamemodify(fname, ':h')
   local found =
     vim.fs.find(new_names, { path = path, upward = true, type = 'file' })

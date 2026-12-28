@@ -53,7 +53,6 @@ vim.api.nvim_create_autocmd('FileType', {
     'nowrite', -- 只读缓冲区
     'notify', -- 通知窗口
     'nvim-pack',
-    'oil', -- Oil 文件浏览器
     'PlenaryTestPopup', -- Plenary 测试弹窗
     'popup', -- 弹出窗口
     'prompt', -- 提示窗口

@@ -9,14 +9,13 @@ local function set_python_path(command)
   })
 
   for _, client in ipairs(clients) do
-    local cfg = client.config.settings or {}
-
-    cfg = vim.tbl_deep_extend('force', cfg, {
+    local cfg = vim.tbl_deep_extend('force', client.settings or {}, {
       python = {
         pythonPath = path,
       },
     })
 
+    client.settings = cfg
     client.config.settings = cfg
 
     client:notify('workspace/didChangeConfiguration', {
@@ -60,7 +59,7 @@ return {
       function()
         client:request('workspace/executeCommand', {
           command = 'pyright.organizeimports',
-          arguments = { vim.uri.from_bufnr(bufnr) },
+          arguments = { vim.uri.from_buf(bufnr) },
         }, nil, bufnr)
       end,
       {

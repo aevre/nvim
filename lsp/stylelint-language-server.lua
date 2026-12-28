@@ -93,7 +93,7 @@ return {
         command = 'stylelint.applyAutoFix',
         arguments = {
           {
-            uri = vim.uri.from_bufnr(bufnr),
+            uri = vim.uri.from_buf(bufnr),
             version = vim.lsp.util.buf_versions[bufnr],
           },
         },

@@ -30,6 +30,7 @@ return {
         ['<C-r>'] = 'actions.refresh',
         ['<C-p>'] = 'actions.preview',
         ['<C-c>'] = { 'actions.close', mode = 'n' },
+        ['q'] = { 'actions.close', mode = 'n' },
         ['zh'] = { 'actions.toggle_hidden', mode = 'n' },
         ['-'] = { 'actions.close', mode = 'n' },
         ['`'] = { 'actions.cd', mode = 'n' },

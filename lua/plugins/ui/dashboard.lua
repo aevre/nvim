@@ -24,10 +24,10 @@ return {
 
     -- stylua: ignore
     dashboard.section.buttons.val = {
-      dashboard.button("f", "  Find File",        "<cmd>lua Fzflua.files()<cr>"),
-      dashboard.button("g", "  Find Text",        "<cmd>lua Fzflua.live_grep_native()<cr>"),
-      dashboard.button("r", "  Recent Files",     "<cmd>lua Fzflua.oldfiles()<cr>"),
-      dashboard.button("c", "  Config",           "<cmd>lua Fzflua.files({ cwd = vim.fn.stdpath('config') })<cr>"),
+      dashboard.button("f", "  Find File",        "<cmd>lua FzfLua.files()<cr>"),
+      dashboard.button("g", "  Find Text",        "<cmd>lua FzfLua.live_grep_native()<cr>"),
+      dashboard.button("r", "  Recent Files",     "<cmd>lua FzfLua.oldfiles()<cr>"),
+      dashboard.button("c", "  Config",           "<cmd>lua FzfLua.files({ cwd = vim.fn.stdpath('config') })<cr>"),
       dashboard.button("s", "  Restore Session",  "<cmd>lua require('session').load()<cr>"),
       dashboard.button("S", "󰙰  Select Session",   "<cmd>lua require('session').select()<cr>"),
       dashboard.button("L", "󰒲  Lazy",             "<cmd>Lazy<cr>"),

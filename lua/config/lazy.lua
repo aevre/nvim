@@ -27,6 +27,8 @@ function M.setup(extra_plugins)
       patterns = { '.' },
       fallback = true,
     },
+    -- Lazy's packspec reader cannot parse nvim-dap-view's dependency array.
+    pkg = { sources = { 'lazy', 'rockspec' } },
     install = { colorscheme = nil },
     checker = { enabled = true },
     ui = {

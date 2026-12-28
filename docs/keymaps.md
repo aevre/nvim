@@ -122,7 +122,7 @@ Source: [fzf.lua](../lua/plugins/qol/fzf.lua), [grug-far.lua](../lua/plugins/qol
 | `<leader>cc`                | `n`   | Run codelens (when supported by the client)                              |
 | `<leader>cA`                | `n`   | Source Action                                                            |
 
-Source: [lsp.lua](../lua/config/lsp.lua), [diagnostic.lua](../lua/config/keymaps/diagnostic.lua). These mappings are set when an LSP attaches. Signature help, inlay hints, and codelens mappings require client support.
+Source: [lsp.lua](../lua/config/lsp.lua), [diagnostic.lua](../lua/config/keymaps/diagnostic.lua). LSP attach mappings are buffer-local and are removed when the last client detaches. Hover, signature help, inlay hints, and codelens mappings are removed when the last client supporting their respective feature detaches.
 
 ## Terminal, Git, Plugins, and Sessions
 
@@ -155,15 +155,15 @@ Source: [terminal.lua](../lua/config/keymaps/terminal.lua), [lazy.lua](../lua/co
 
 ## Project tasks
 
-| Key | Mode | Action |
-| --- | --- | --- |
-| `<leader>tt` | `n` | Select and run a task |
-| `<leader>tc` | `n` | Create a task |
-| `<leader>to` | `n` | View task output |
-| `<leader>tx` | `n` | Select a running task to stop |
-| `<leader>td` | `n` | Select a task to clear its finished runs |
-| `<leader>tD` | `n` | Clear all finished runs in the current project |
-| `x` / `q` | `n` | Stop the displayed run / close its output window |
+| Key          | Mode | Action                                           |
+| ------------ | ---- | ------------------------------------------------ |
+| `<leader>tt` | `n`  | Select and run a task                            |
+| `<leader>tc` | `n`  | Create a task                                    |
+| `<leader>to` | `n`  | View task output                                 |
+| `<leader>tx` | `n`  | Select a running task to stop                    |
+| `<leader>td` | `n`  | Select a task to clear its finished runs         |
+| `<leader>tD` | `n`  | Clear all finished runs in the current project   |
+| `x` / `q`    | `n`  | Stop the displayed run / close its output window |
 
 [Task keymaps](../lua/config/keymaps/task.lua) · [Task documentation](lib/task.md)
 
@@ -216,7 +216,7 @@ Generate annotations with `<leader>cn` (`n`, [neogen.lua](../lua/plugins/coding/
 | `g?`                          | Oil `n`                               | Help                                                                    |
 | `<CR>` / `\` / `\|` / `<C-t>` | Oil `n,v,o`                           | Open the current item / horizontal / vertical / new tab                 |
 | `<C-r>` / `<C-p>`             | Oil `n,v,o`                           | Refresh / preview                                                       |
-| `<C-c>` / `-`                 | Oil `n`                               | Close                                                                   |
+| `<C-c>` / `-` / `q`           | Oil `n`                               | Close                                                                   |
 | `zh` / `gh`                   | Oil `n` / `n,v,o`                     | Toggle hidden-file visibility / custom dotfile and gitignored filtering |
 | `` ` `` / `~`                 | Oil `n`                               | Change to directory / tab directory                                     |
 | `gs` / `gx` / `<BS>` / `gd`   | Oil `n` / `n,v,o` / `n,v,o` / `n,v,o` | Sort / open externally / parent directory / file details                |
