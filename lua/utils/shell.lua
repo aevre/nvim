@@ -1,12 +1,12 @@
----@class utils.terminal
+---@class utils.shell
 local M = setmetatable({}, {
   __call = function(m, ...)
-    return m.terminal(...)
+    return m.shell(...)
   end,
 })
 
 ---@param shell? string
-M.terminal = function(shell)
+M.shell = function(shell)
   vim.o.shell = shell or vim.o.shell
   vim.o.shellcmdflag = '-c'
   vim.o.shellredir = '>%s 2>&1'

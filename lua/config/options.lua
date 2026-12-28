@@ -10,9 +10,9 @@ g.editorconfig = true
 -------------------------------------------------------------------------------
 -- 根据操作系统设置默认 Shell
 if Utils.is_win() then
-  Utils.terminal('nu')
+  Utils.shell('nu')
 else
-  Utils.terminal('zsh')
+  Utils.shell('zsh')
 end
 
 -- 剪贴板配置：SSH 环境下禁用，本地环境下使用系统剪贴板
