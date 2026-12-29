@@ -34,38 +34,38 @@ return {
       {
         ';',
         TSTextObjectsRepeat.repeat_last_move_next,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         desc = 'Repeat last move next',
       },
       {
         ',',
         TSTextObjectsRepeat.repeat_last_move_previous,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         desc = 'Repeat last move previous',
       },
 
       {
         'f',
         TSTextObjectsRepeat.builtin_f_expr,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         expr = true,
       },
       {
         'F',
         TSTextObjectsRepeat.builtin_F_expr,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         expr = true,
       },
       {
         't',
         TSTextObjectsRepeat.builtin_t_expr,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         expr = true,
       },
       {
         'T',
         TSTextObjectsRepeat.builtin_T_expr,
-        mode = { 'n', 'x', 'o' },
+        mode = 'o',
         expr = true,
       },
 

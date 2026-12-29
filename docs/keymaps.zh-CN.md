@@ -191,7 +191,9 @@ Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p
 | `gl`                             | `n,x,o` | Flash 到行首                                               |
 | `<C-Space>`                      | `n,o,x` | Treesitter 增量选择；再按 `<C-Space>` / `<BS>` 前进 / 后退 |
 | `<C-s>`                          | `c`     | 切换 Flash 搜索                                            |
-| `;` / `,`                        | `n,x,o` | 重复上次 Treesitter 移动的正向 / 反向动作                  |
+| `f` / `t`、`F` / `T`             | `n,x`   | 字符跳转：先压暗对应方向的搜索区域，再输入字符和标签       |
+| `;` / `,`                        | `n,x`   | 同向 / 反向重复上次字符跳转                                |
+| `;` / `,`                        | `o`     | 重复上次 Treesitter 移动的正向 / 反向动作                  |
 | `]f` / `[f`、`]F` / `[F`         | `n,x,o` | 下一个 / 上一个函数起点或终点                              |
 | `]c` / `[c`、`]C` / `[C`         | `n,x,o` | 下一个 / 上一个 class 起点或终点                           |
 | `]a` / `[a`、`]A` / `[A`         | `n,x,o` | 下一个 / 上一个参数起点或终点                              |
@@ -204,7 +206,7 @@ Jujutsu 日常操作可以从 `<leader>jL` 进入：在目标 revision 上按 `p
 | `<C-a>` / `<C-x>`                | `n,v`   | 增大 / 减小数字、日期、布尔值等                            |
 | `g<C-a>` / `g<C-x>`              | `n,x`   | 对选区逐项增大 / 减小                                      |
 
-来源：[blink-cmp.lua](../lua/plugins/coding/blink-cmp.lua)、[flash.lua](../lua/plugins/qol/flash.lua)、[treesitter-textobjects.lua](../lua/plugins/editor/treesitter-textobjects.lua)、[mini-surround.lua](../lua/plugins/editor/mini-surround.lua)、[dial.lua](../lua/plugins/editor/dial.lua)。`f/F/t/T` 也在 `n,x,o` 模式被包装以支持重复移动。Blink 的表描述插入态显式键位；命令行补全另有配置，不能将整张表直接视为命令行映射。`mini-pairs` 已禁用。Treesitter 搜索与增量选择由 Flash 提供；命令行界面使用 cmdline.nvim，noice.nvim 和 tiny-cmdline.nvim 均已禁用。
+来源：[blink-cmp.lua](../lua/plugins/coding/blink-cmp.lua)、[flash.lua](../lua/plugins/qol/flash.lua)、[treesitter-textobjects.lua](../lua/plugins/editor/treesitter-textobjects.lua)、[mini-surround.lua](../lua/plugins/editor/mini-surround.lua)、[dial.lua](../lua/plugins/editor/dial.lua)。普通和可视模式的字符跳转由 [jump.lua](../lua/plugins/qol/jump.lua) 提供；操作符等待模式下，Treesitter 仍包装 `f/F/t/T` 以支持重复移动。Blink 的表描述插入态显式键位；命令行补全另有配置，不能将整张表直接视为命令行映射。`mini-pairs` 已禁用。Treesitter 搜索与增量选择由 Flash 提供；命令行界面使用 cmdline.nvim，noice.nvim 和 tiny-cmdline.nvim 均已禁用。
 
 [mini-ai.lua](../lua/plugins/editor/mini-ai.lua) 在 `x,o` 模式提供 `a/i`、`an/in`（下一个）、`al/il`（上一个）文本对象前缀，`g[/g]` 在 `n,x,o` 跳到对象左/右边界。自定义对象：`o` 块/条件/循环、`f` 函数、`c` 类、`a` 参数、`d` 数字、`e` 大小写词段、`g` 整个缓冲区、`u/U` 函数调用。例如 `dif` 删除函数内部、`yaa` 复制带分隔符的参数、`yag` 复制整个缓冲区；`ap/ip` 保留 mini.ai 的段落对象。启动时删除的内置 `an/in` 不妨碍 mini.ai 加载后重新注册。Treesitter 交换使用 `<leader>ma/mA` 交换下一个/上一个参数，使用 `<leader>mf/mF` 交换下一个/上一个函数。
 

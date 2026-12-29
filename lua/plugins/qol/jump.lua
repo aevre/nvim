@@ -9,6 +9,7 @@ return {
   lazy = false,
   opts = {
     input = { default = 'xiaohe', case_sensitive = false },
+    char = { backdrop = true, jump_labels = false },
     matcher = {
       fuzzy = false,
       segmented = true,
@@ -68,7 +69,7 @@ return {
 
     for _, kind in ipairs({ 'f', 'F', 't', 'T', ';', ',' }) do
       keys[#keys + 1] = {
-        'sc' .. kind,
+        kind,
         function()
           require('jump').char({ kind = kind })
         end,
