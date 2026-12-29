@@ -18,7 +18,7 @@ vim.ui.input({
 end)
 ```
 
-`input.input(opts, on_confirm)` or `input(opts, on_confirm)` opens a prompt directly and returns its `lib.win` instance. The callback receives the submitted string, including `''`, or `nil` on cancellation. Opening another prompt cancels the previous one.
+`input.input(opts, on_confirm)` or `input(opts, on_confirm)` opens a prompt directly and returns its `lib.win` instance. The callback receives the submitted string, including `''`, or `nil` on cancellation. Opening another prompt cancels the previous one. Use `titles` in `setup()` to set window titles by exact prompt text. Startup uses it for symbol and file rename prompts.
 
 - `default` sets the initial text. `completion` accepts a type supported by `getcompletion()`. Use `Tab` in Insert mode for completion and `↑` / `↓` for input history.
 - `scope = 'cursor'` anchors near the cursor, `'line'` anchors to the current line, and `'buffer'` or `'window'` anchors to the current window. Other supported scope names use the default editor layout.

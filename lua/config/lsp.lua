@@ -49,14 +49,8 @@ local source_action = run_lsp('source_action', function()
   })
 end)
 
-local function rename_file()
-  local buf = vim.api.nvim_get_current_buf()
-  local old = vim.api.nvim_buf_get_name(buf)
-  local new = vim.fn.input('Rename: ', old)
-  if new == '' then
-    return
-  end
-  new = vim.fs.abspath(new, { cwd = vim.fn.getcwd() })
+local function rename_file_to(buf, old, new, cwd)
+  new = vim.fs.abspath(new, { cwd = cwd })
   if new == old then
     return
   end
@@ -104,6 +98,22 @@ local function rename_file()
       vim.log.levels.WARN
     )
   end
+end
+
+local function rename_file()
+  local buf = vim.api.nvim_get_current_buf()
+  local old = vim.api.nvim_buf_get_name(buf)
+  local cwd = vim.fn.getcwd()
+  vim.ui.input({ prompt = 'Rename File: ', default = old }, function(new)
+    if
+      new
+      and new ~= ''
+      and vim.api.nvim_get_current_buf() == buf
+      and vim.api.nvim_buf_get_name(buf) == old
+    then
+      rename_file_to(buf, old, new, cwd)
+    end
+  end)
 end
 
 -- stylua: ignore

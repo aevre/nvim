@@ -96,7 +96,12 @@ function M.setup()
 
   require('config.lib.notify')()
 
-  require('lib.input').setup()
+  require('lib.input').setup({
+    titles = {
+      ['New Name: '] = '󰏫 Rename',
+      ['Rename File: '] = '󰏫 Rename File',
+    },
+  })
 
   require('config.lib.cmdline')()
   require('config.lib.task')()

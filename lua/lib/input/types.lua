@@ -1,6 +1,7 @@
 ---@class lib.input.Config
 ---@field enabled? boolean Replace `vim.ui.input` when setup runs.
 ---@field expand? boolean Expand the window to fit its text.
+---@field titles? table<string, string> Window titles keyed by the exact input prompt.
 ---@field win? lib.win.Config Input window configuration.
 
 ---@alias lib.input.Highlight { [1]: integer, [2]: integer, [3]: string }

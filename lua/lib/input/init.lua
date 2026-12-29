@@ -41,10 +41,12 @@ function M.input(opts, on_confirm)
   elseif opts.scope == 'window' or opts.scope == 'buffer' then
     scope_config = { relative = 'win', win = parent, row = 1, col = 0 }
   end
+  local prompt = opts.prompt or 'Input'
+  local title = (opts.titles or {})[prompt] or vim.trim(prompt):gsub(':$', '')
   local window = Win.new(Win.resolve(opts.win, {
     show = false,
     enter = true,
-    title = ' ' .. vim.trim(opts.prompt or 'Input'):gsub(':$', '') .. ' ',
+    title = ' ' .. title .. ' ',
     zindex = math.max(
       (vim.api.nvim_win_get_config(parent).zindex or 50) + 1,
       opts.win.zindex or 50
