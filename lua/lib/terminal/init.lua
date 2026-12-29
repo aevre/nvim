@@ -79,7 +79,6 @@ function M.select()
     local title = vim.b[terminal.buf].term_title
     local cmd = terminal.cmd or vim.o.shell
     items[i] = {
-      index = i,
       terminal = terminal,
       label = title and title ~= '' and not title:find('^term://') and title
         or (type(cmd) == 'table' and table.concat(cmd, ' ') or cmd),
@@ -87,9 +86,9 @@ function M.select()
   end
 
   vim.ui.select(items, {
-    prompt = 'Terminals',
+    prompt = 'Terminals:',
     format_item = function(item)
-      return item.index .. '. ' .. item.label
+      return item.label
     end,
   }, function(item)
     if item then

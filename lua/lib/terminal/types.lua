@@ -19,6 +19,5 @@
 ---@field create? boolean Create a terminal in `get()` when none exists (default: true).
 
 ---@class lib.terminal.SelectItem
----@field index integer
 ---@field terminal lib.terminal
 ---@field label string
