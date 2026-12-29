@@ -181,6 +181,42 @@ return {
       end,
     })
 
+    vim.api.nvim_create_autocmd('User', {
+      pattern = 'OilActionsPost',
+      callback = function(ev)
+        if ev.data.err then
+          return
+        end
+        for _, action in ipairs(ev.data.actions) do
+          if
+            action.type == 'delete' and vim.startswith(action.url, 'oil://')
+          then
+            local _, path = require('oil.util').parse_url(action.url)
+            path = vim.fs.normalize(require('oil.fs').posix_to_os_path(path), {
+              expand_env = false,
+            })
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+              local name = vim.api.nvim_buf_get_name(buf)
+              if
+                vim.bo[buf].buftype == ''
+                and not vim.bo[buf].modified
+                and (
+                  name == path
+                  or (
+                    action.entry_type == 'directory'
+                    and vim.startswith(name, path .. '/')
+                  )
+                )
+              then
+                -- Invalidate Oil's saved buffer so close cannot reopen the deleted file.
+                vim.api.nvim_buf_delete(buf, {})
+              end
+            end
+          end
+        end
+      end,
+    })
+
     require('oil').setup(opts)
   end,
 }

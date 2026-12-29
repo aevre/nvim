@@ -9,6 +9,10 @@ return {
   opts = {
     fzf_colors = true,
     ui_select = function(opts)
+      -- jj.nvim's status prompt has no trailing colon for fzf-lua to replace.
+      if opts.prompt == 'Select changed file' then
+        return { prompt = 'JJ Files> ' }
+      end
       local kind = opts.kind or ''
       if kind == 'task' or vim.startswith(kind, 'task_') then
         return {

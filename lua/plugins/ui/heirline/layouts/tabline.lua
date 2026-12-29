@@ -6,13 +6,13 @@ local tabline = require('plugins.ui.heirline.components.tabline')
 local buflist_cache = {}
 local last_active_buf
 
-vim.api.nvim_create_autocmd('WinLeave', {
-  callback = function()
-    if vim.api.nvim_win_get_config(0).relative == '' and vim.bo.buflisted then
-      last_active_buf = vim.api.nvim_get_current_buf()
-    end
-  end,
-})
+local function update_active_buf()
+  if vim.api.nvim_win_get_config(0).relative == '' then
+    last_active_buf = vim.bo.buflisted and vim.api.nvim_get_current_buf() or nil
+  end
+end
+
+vim.api.nvim_create_autocmd('WinLeave', { callback = update_active_buf })
 local get_bufs = function()
   return vim.tbl_filter(function(bufnr)
     return vim.api.nvim_get_option_value('buflisted', { buf = bufnr })
@@ -160,9 +160,7 @@ return {
     self.tab_inactive_bg = self.transparent and 'NONE' or self.palette.bg_dim
     self.tab_active_bg = self.transparent and self.palette.selection
       or self.palette.bg_highlight
-    if vim.api.nvim_win_get_config(0).relative == '' and vim.bo.buflisted then
-      last_active_buf = vim.api.nvim_get_current_buf()
-    end
+    update_active_buf()
     self.active_buf = last_active_buf
   end,
   hl = function(self)
