@@ -34,27 +34,21 @@ return function()
         to = 'treesitter-progress',
       },
       {
-        match = { exact = { 'notify' }, message = { [[\vsaved .*]] } },
-        to = 'fidget',
-      },
-      {
-        match = {
-          exact = { 'notify' },
-          message = { [[\v\c(written|已写入)]] },
-        },
-        to = 'fidget',
-      },
-      {
         match = {
           exact = { 'notify' },
           message = {
+            [[\v^\[nvim-treesitter\]: Installed \d+/\d+ languages$]],
+            [[\vsaved .*]],
+            [[\v\c(written|已写入)]],
             [[\v\c^\d+ (行(发生改变|被去掉|被加入)|lines? (changed|removed|added|less)|fewer lines|more lines?|changes?)]],
           },
         },
         to = 'fidget',
       },
-      { match = { exact = { 'notify' } }, to = 'notify' },
-      { match = { prefix = { 'msg.show.' } }, to = 'notify' },
+      {
+        match = { exact = { 'notify' }, prefix = { 'msg.show.' } },
+        to = 'notify',
+      },
     },
     fidget = {
       max_visible = 5,
