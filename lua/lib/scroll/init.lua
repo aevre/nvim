@@ -81,11 +81,11 @@ function M.enable()
       current:finish()
     end
   end
-  vim.on_key(function(key)
+  vim.on_key(function(key, typed)
     if key == WHEEL_UP or key == WHEEL_DOWN then
       mouse_scroll_win = vim.fn.getmousepos().winid
-    elseif (key == 'n' or key == 'N') and vim.fn.mode(1) == 'n' then
-      -- Search from the previous match, not the cursor in an animation frame.
+    elseif typed ~= '' then
+      -- Read user input from the landing position, never an animation frame.
       finish_scroll()
     end
   end, on_key_ns)
@@ -268,7 +268,14 @@ function M.check(win)
   stats.scrolls = stats.scrolls + 1
   current.target = vim.deepcopy(current.view)
   current:stop()
-  current:wo({ virtualedit = 'all', scrolloff = 0 })
+  -- Frame positions are visual only; motion plugins must not see them as moves.
+  local ignored = vim.wo[win].eventignorewin
+  current:wo({
+    virtualedit = 'all',
+    scrolloff = 0,
+    eventignorewin = ignored == '' and 'CursorMoved,CursorMovedI'
+      or ignored .. ',CursorMoved,CursorMovedI',
+  })
 
   local now = uv.hrtime()
   local repeat_delta = (now - current.last) / 1e6
