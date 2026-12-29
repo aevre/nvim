@@ -2,16 +2,6 @@ return function()
   local task = require('lib.task')
   local task_win = {
     border = 'rounded',
-    keys = {
-      term_normal = {
-        'jk',
-        function()
-          vim.cmd('stopinsert')
-        end,
-        mode = 't',
-        desc = 'Single escape to normal mode',
-      },
-    },
     wo = {
       winhighlight = 'Normal:TaskNormal,NormalNC:TaskNormal,FloatBorder:TaskBorder,FloatTitle:TaskTitle,FloatFooter:TaskFooter',
     },
